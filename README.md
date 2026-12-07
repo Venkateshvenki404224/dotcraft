@@ -18,7 +18,7 @@
     <img width="1400" alt="DotCraft: Girl with a Pearl Earring as a 3 mm, 24-colour dot mosaic in the studio" src=".github/screenshots/hero.png">
 </div>
 
-[Key Features](#key-features) - [Showcase](#showcase) - [Install](#getting-started) - [Use the studio](#use-the-studio) - [Print](#print-examples) - [Geometry](#geometry-and-colour) - [Costs](#costs)
+[Key Features](#key-features) - [Showcase](#showcase) - [Install](#getting-started) - [Use the studio](#use-the-studio) - [Print](#print-examples) - [How the maths works](docs/HOW-THE-MATH-WORKS.md) - [Costs](#costs)
 
 </div>
 
@@ -165,6 +165,9 @@ The Projects library supports reopening, renaming, duplicating and deleting artw
 
 ## Geometry and colour
 
+New to the maths? [How the maths works](docs/HOW-THE-MATH-WORKS.md) explains every formula below in plain words, with pictures and worked examples.
+
+
 The original 5 mm example count is calculated, not hardcoded:
 
 ```
@@ -218,7 +221,8 @@ frontend/tests/          Playwright end-to-end tests
 samples/                 Ten original, programmatically generated images
 storage/                 Local database, uploads and image previews (gitignored)
 exports/                 Generated print deliverables (gitignored)
-scripts/                 Startup and example-export commands
+scripts/                 Startup, example-export and maths-figure commands
+docs/                    API notes and the illustrated maths guide
 ```
 
 The processing engine works without the frontend or FastAPI. Example:
