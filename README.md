@@ -32,7 +32,7 @@ It is for hobbyists, teachers, activity-book makers and small print shops who wa
 
 A 3-minute narrated cartoon that explains, for a curious 10-year-old, how DotCraft uses counting, triangles, colour distances, averages and "sharing mistakes" to turn a painting into a page you can colour. Every picture and number in it comes from the real DotCraft engine.
 
-https://github.com/user-attachments/assets/54104526-f126-47c1-81a1-94a6d1ceec35
+https://github.com/user-attachments/assets/4c6b19be-e3ed-4440-8cf0-68a158886043
 
 Prefer reading? The same ideas, with pictures and worked examples, are in [How the maths works](docs/HOW-THE-MATH-WORKS.md). The video is made with [Remotion](https://www.remotion.dev/); its source is in [video/](video/).
 

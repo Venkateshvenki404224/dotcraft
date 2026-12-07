@@ -4,7 +4,7 @@ DotCraft turns a photo into a page of numbered circles you colour in. That sound
 
 Short on time, or explaining it to a child? Watch the 3-minute video version first:
 
-https://github.com/user-attachments/assets/54104526-f126-47c1-81a1-94a6d1ceec35
+https://github.com/user-attachments/assets/4c6b19be-e3ed-4440-8cf0-68a158886043
 
 This page walks through each idea the way a maths video would:
 
