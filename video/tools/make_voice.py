@@ -1,35 +1,36 @@
 """Synthesize the narration, one WAV per sentence, with a local VoiceStudio server.
 
 Run from video/:  python3 tools/make_voice.py
-Needs VoiceStudio on http://localhost:3900. Writes public/vo/<scene>-<n>.wav and
+Needs VoiceStudio on http://localhost:3900 (voice profile, speed, quality steps and
+effect preset come from narration.json). Writes public/vo/<scene>-<n>.wav and
 src/narration.generated.json (text + duration of every line), which the video
 uses to time scenes and captions. Existing WAVs are reused; delete one to redo it.
 """
 
 import json
-import urllib.request
+import subprocess
 import wave
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[1]
-SERVER = "http://localhost:3900/v1/audio/speech"
+SERVER = "http://localhost:3900/generate"
 
 
-def synthesize(text, voice, speed, path):
-    body = json.dumps(
-        {
-            "model": "tts-1",
-            "voice": voice,
-            "input": text,
-            "response_format": "wav",
-            "num_step": 16,
-            "speed": speed,
-            "seed": 7,
-        }
-    ).encode()
-    req = urllib.request.Request(SERVER, body, {"content-type": "application/json"})
-    with urllib.request.urlopen(req, timeout=600) as r:
-        path.write_bytes(r.read())
+def synthesize(text, spec, path):
+    """One sentence through VoiceStudio's /generate, which applies the effect preset."""
+    fields = {
+        "text": text,
+        "profile_id": spec["voice"],
+        "language": "English",
+        "speed": spec["speed"],
+        "num_step": spec.get("num_step", 32),
+        "effect_preset": spec.get("effect_preset", "broadcast"),
+        "seed": spec.get("seed", 7),
+    }
+    args = ["curl", "-sf", "-m", "600", SERVER, "-o", str(path)]
+    for key, value in fields.items():
+        args += ["--form-string", f"{key}={value}"]
+    subprocess.run(args, check=True)
 
 
 def seconds(path):
@@ -47,7 +48,7 @@ def main():
         for i, text in enumerate(scene["lines"]):
             path = out / f"{scene['id']}-{i + 1}.wav"
             if not path.exists():
-                synthesize(text, spec["voice"], spec["speed"], path)
+                synthesize(text, spec, path)
             lines.append(
                 {"text": text, "file": f"vo/{path.name}", "seconds": round(seconds(path), 3)}
             )

@@ -23,6 +23,7 @@ LEAD = 14
 GAP = 10
 TAIL = {"outro": 110, "kmeans": 50, "share": 40}
 
+VOICE_LEVEL_DB = -16.0  # every sentence is levelled to this loudness (speech parts only)
 MUSIC_VOLUME = 0.11
 PAGE_TURN_VOLUME = 0.12
 DING_VOLUME = 0.16
@@ -39,6 +40,15 @@ def load(path: Path) -> np.ndarray:
         n = int(round(len(data) * RATE / rate))
         data = np.interp(np.linspace(0, len(data) - 1, n), np.arange(len(data)), data).astype(np.float32)
     return data
+
+
+def level(clip: np.ndarray, target_db: float) -> np.ndarray:
+    """Scale a voice clip so its speech (ignoring silences) has the target RMS level."""
+    speech = clip[np.abs(clip) > 0.01]
+    if len(speech) == 0:
+        return clip
+    rms_db = 20 * np.log10(np.sqrt(np.mean(speech**2)))
+    return clip * 10 ** ((target_db - rms_db) / 20)
 
 
 def frames_to_samples(frames: float) -> int:
@@ -82,7 +92,7 @@ def main() -> None:
     # Voice-over, one recording per sentence.
     for scene in scenes:
         for line in scene["lines"]:
-            place(load(PUBLIC / line["file"]), scene["from"] + line["from"], 1.0, line["frames"] + 8)
+            place(level(load(PUBLIC / line["file"]), VOICE_LEVEL_DB), scene["from"] + line["from"], 1.0, line["frames"] + 8)
 
     # Page turn at each new scene.
     page = load(PUBLIC / "sfx" / "page-turn.wav")

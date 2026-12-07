@@ -1,6 +1,10 @@
 {
-  "voice": "1ed5fc92",
-  "speed": 0.88,
+  "voice": "d7a1df06",
+  "voice_name": "The Storyteller (VoiceStudio designed voice: male, elderly, low pitch, British)",
+  "speed": 1.0,
+  "num_step": 32,
+  "effect_preset": "broadcast",
+  "seed": 7,
   "scenes": [
     {
       "id": "intro",

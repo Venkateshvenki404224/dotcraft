@@ -16,6 +16,10 @@ npm run poster                # → ../.github/video/poster.png
 npx remotion studio           # preview and scrub in the browser
 ```
 
+Low on disk space? Remotion's audio step needs a few hundred MB of temporary files. Render the picture with `--muted`, then add `public/soundtrack.wav` with ffmpeg (`-c:v copy -c:a aac`).
+
+The narrator is VoiceStudio's "The Storyteller" voice profile, recorded with 32 quality steps and the "broadcast" effect preset (see `narration.json`).
+
 ## What is where
 
 | Path | What it is |
