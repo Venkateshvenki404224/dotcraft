@@ -33,12 +33,12 @@ It is for hobbyists, teachers, activity-book makers and small print shops who wa
 A 3½-minute narrated cartoon that explains, for a curious 10-year-old, how DotCraft uses counting, triangles, colour distances, averages and "sharing mistakes" to turn a painting into a page you can colour. Every picture and number in it comes from the real DotCraft engine.
 
 <div>
-    <a href="https://github.com/Venkateshvenki404224/dotcraft/blob/main/.github/video/how-dotcraft-uses-maths.mp4">
+    <a href="https://cdn.jsdelivr.net/gh/Venkateshvenki404224/dotcraft@main/.github/video/how-dotcraft-uses-maths.mp4">
         <img width="1400" alt="Play the video: How maths makes dot art" src=".github/video/poster.png">
     </a>
 </div>
 
-Prefer reading? The same ideas, with pictures and worked examples, are in [How the maths works](docs/HOW-THE-MATH-WORKS.md). The video is made with [Remotion](https://www.remotion.dev/); its source is in [video/](video/).
+Click the picture to play it in your browser, or [open it on GitHub](.github/video/how-dotcraft-uses-maths.mp4) to download. Prefer reading? The same ideas, with pictures and worked examples, are in [How the maths works](docs/HOW-THE-MATH-WORKS.md). The video is made with [Remotion](https://www.remotion.dev/); its source is in [video/](video/).
 
 ### Showcase
 

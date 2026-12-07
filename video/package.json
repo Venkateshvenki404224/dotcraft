@@ -26,7 +26,7 @@
   },
   "scripts": {
     "dev": "remotion studio",
-    "render": "remotion render MathsExplainer ../.github/video/how-dotcraft-uses-maths.mp4",
+    "render": "remotion render MathsExplainer ../.github/video/how-dotcraft-uses-maths.mp4 --crf=27 --pixel-format=yuv420p --audio-bitrate=128k",
     "poster": "remotion still Poster ../.github/video/poster.png",
     "lint": "eslint src && tsc"
   },
