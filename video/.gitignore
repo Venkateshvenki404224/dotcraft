@@ -1,0 +1,6 @@
+node_modules
+out
+.DS_Store
+# regenerate with tools/make_music.py and tools/mix_audio.py
+public/music.wav
+public/soundtrack.wav

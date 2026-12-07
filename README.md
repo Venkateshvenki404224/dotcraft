@@ -18,7 +18,7 @@
     <img width="1400" alt="DotCraft: Girl with a Pearl Earring as a 3 mm, 24-colour dot mosaic in the studio" src=".github/screenshots/hero.png">
 </div>
 
-[Key Features](#key-features) - [Showcase](#showcase) - [Install](#getting-started) - [Use the studio](#use-the-studio) - [Print](#print-examples) - [How the maths works](docs/HOW-THE-MATH-WORKS.md) - [Costs](#costs)
+[Key Features](#key-features) - [Video](#watch-the-maths-video) - [Showcase](#showcase) - [Install](#getting-started) - [Use the studio](#use-the-studio) - [Print](#print-examples) - [How the maths works](docs/HOW-THE-MATH-WORKS.md) - [Costs](#costs)
 
 </div>
 
@@ -27,6 +27,18 @@
 DotCraft is a local studio for making colour-by-number activities out of circles. Upload a photo or pick a built-in sample, and DotCraft turns it into a grid of physically exact circles, each with a colour code. You get a printable colouring sheet of **white numbered circles** that people fill in with pens, markers or pencils, a full-colour answer page, a colour key, and whole colouring books with a cover and instructions.
 
 It is for hobbyists, teachers, activity-book makers and small print shops who want print-ready pages without a design tool or a cloud service. Everything runs on your computer: the FastAPI engine and the React studio both bind to `127.0.0.1`, uploads never leave the machine, and there are no AI services, paid APIs or external fonts.
+
+### Watch the maths video
+
+A 3½-minute narrated cartoon that explains, for a curious 10-year-old, how DotCraft uses counting, triangles, colour distances, averages and "sharing mistakes" to turn a painting into a page you can colour. Every picture and number in it comes from the real DotCraft engine.
+
+<div>
+    <a href="https://github.com/Venkateshvenki404224/dotcraft/blob/main/.github/video/how-dotcraft-uses-maths.mp4">
+        <img width="1400" alt="Play the video: How maths makes dot art" src=".github/video/poster.png">
+    </a>
+</div>
+
+Prefer reading? The same ideas, with pictures and worked examples, are in [How the maths works](docs/HOW-THE-MATH-WORKS.md). The video is made with [Remotion](https://www.remotion.dev/); its source is in [video/](video/).
 
 ### Showcase
 

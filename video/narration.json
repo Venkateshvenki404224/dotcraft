@@ -1,0 +1,94 @@
+{
+  "voice": "1ed5fc92",
+  "speed": 0.88,
+  "scenes": [
+    {
+      "id": "intro",
+      "lines": [
+        "Have you ever done a colour-by-number picture?",
+        "You colour each space with the colour its number tells you.",
+        "DotCraft is an app that turns any picture into one of these, made of tiny circles.",
+        "And here's the secret: it does it all with maths. Let's find out how!"
+      ]
+    },
+    {
+      "id": "fit",
+      "lines": [
+        "First question: how many circles fit across the page?",
+        "Each circle is five millimetres wide, with a tiny gap next to it.",
+        "Think of a fence. Five posts only need four panels in between.",
+        "So we place the first circle, then count how many circle-and-gap steps still fit.",
+        "On this strip, that's five circles, and the space left over is shared equally on both sides."
+      ]
+    },
+    {
+      "id": "hex",
+      "lines": [
+        "Can we squeeze in more circles? Yes!",
+        "Look at how oranges are stacked at a fruit shop.",
+        "Every other row slides over by half a circle, and drops into the dips of the row below.",
+        "Three neighbouring circles make a perfect triangle, and a famous rule called Pythagoras tells us exactly how close the rows can get.",
+        "On one page, that's one hundred and five extra circles!"
+      ]
+    },
+    {
+      "id": "colour",
+      "lines": [
+        "Next, colours.",
+        "A computer stores every colour as three numbers: red, green and blue.",
+        "But those numbers can trick us.",
+        "These two yellows look almost the same, even though their numbers are far apart.",
+        "These two blues look really different, even though their numbers are close.",
+        "So DotCraft uses a special colour map that matches how our eyes see, and measures distances on it, just like with a ruler."
+      ]
+    },
+    {
+      "id": "pen",
+      "lines": [
+        "Now, which pen should colour this circle on her cheek?",
+        "DotCraft measures the distance to every pen, and the closest one wins.",
+        "This time, it's tan!"
+      ]
+    },
+    {
+      "id": "kmeans",
+      "lines": [
+        "But how does DotCraft choose the pens in the first place?",
+        "Imagine a playground game with two team captains.",
+        "Every kid runs to the captain who is closest.",
+        "Then each captain walks to the middle of their team.",
+        "Some kids switch teams, and we play again, until nobody moves.",
+        "Those captains are now the perfect colours!",
+        "DotCraft plays this game with twenty-four captains and thousands of pixels. More captains means more detail."
+      ]
+    },
+    {
+      "id": "average",
+      "lines": [
+        "Here's another trick.",
+        "Each circle covers lots of tiny dots of the photo, called pixels.",
+        "If we only looked at the one pixel in the middle, a single bright speck could fool us.",
+        "So DotCraft takes an average of the whole area, giving the middle pixels a bigger vote.",
+        "That's why the picture stays smooth, and faces still look like faces."
+      ]
+    },
+    {
+      "id": "share",
+      "lines": [
+        "Last trick: what if we only have a dark pen and a light pen?",
+        "If we just pick the nearest pen for every circle, the picture jumps from dark to light all at once.",
+        "So DotCraft shares its mistakes.",
+        "When a circle comes out too dark, its neighbours get a little extra lightness.",
+        "Bit by bit, the dots blend into a smooth fade."
+      ]
+    },
+    {
+      "id": "outro",
+      "lines": [
+        "Counting, triangles, distances, averages and sharing.",
+        "That's the maths that turns a painting into a page you can colour.",
+        "Now it's your turn. Pick a picture, grab your pens, and make your own dot art with DotCraft!"
+      ]
+    }
+  ]
+}

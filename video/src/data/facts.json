@@ -1,0 +1,68 @@
+{
+ "a5": {
+  "square": 900,
+  "hex": 1005
+ },
+ "cheek": "#e2b092",
+ "pens": [
+  {
+   "name": "Pink",
+   "hex": "#ed8fb6",
+   "deltaE": 38.3
+  },
+  {
+   "name": "Orange",
+   "hex": "#f28631",
+   "deltaE": 44.7
+  },
+  {
+   "name": "Cream",
+   "hex": "#f5f1df",
+   "deltaE": 28.2
+  },
+  {
+   "name": "Brown",
+   "hex": "#87593d",
+   "deltaE": 33.5
+  },
+  {
+   "name": "Tan",
+   "hex": "#cda078",
+   "deltaE": 8.7
+  }
+ ],
+ "pairs": [
+  {
+   "a": "#ffff00",
+   "b": "#ffff3c",
+   "rgbA": [
+    255,
+    255,
+    0
+   ],
+   "rgbB": [
+    255,
+    255,
+    60
+   ],
+   "rgb": 60.0,
+   "deltaE": 9.3
+  },
+  {
+   "a": "#141478",
+   "b": "#143c78",
+   "rgbA": [
+    20,
+    20,
+    120
+   ],
+   "rgbB": [
+    20,
+    60,
+    120
+   ],
+   "rgb": 40.0,
+   "deltaE": 33.4
+  }
+ ]
+}

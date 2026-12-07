@@ -1,0 +1,262 @@
+[
+  {
+    "id": "intro",
+    "lines": [
+      {
+        "text": "Have you ever done a colour-by-number picture?",
+        "file": "vo/intro-1.wav",
+        "seconds": 3.12
+      },
+      {
+        "text": "You colour each space with the colour its number tells you.",
+        "file": "vo/intro-2.wav",
+        "seconds": 4.2
+      },
+      {
+        "text": "DotCraft is an app that turns any picture into one of these, made of tiny circles.",
+        "file": "vo/intro-3.wav",
+        "seconds": 5.44
+      },
+      {
+        "text": "And here's the secret: it does it all with maths. Let's find out how!",
+        "file": "vo/intro-4.wav",
+        "seconds": 4.62
+      }
+    ]
+  },
+  {
+    "id": "fit",
+    "lines": [
+      {
+        "text": "First question: how many circles fit across the page?",
+        "file": "vo/fit-1.wav",
+        "seconds": 3.65
+      },
+      {
+        "text": "Each circle is five millimetres wide, with a tiny gap next to it.",
+        "file": "vo/fit-2.wav",
+        "seconds": 4.29
+      },
+      {
+        "text": "Think of a fence. Five posts only need four panels in between.",
+        "file": "vo/fit-3.wav",
+        "seconds": 4.32
+      },
+      {
+        "text": "So we place the first circle, then count how many circle-and-gap steps still fit.",
+        "file": "vo/fit-4.wav",
+        "seconds": 5.47
+      },
+      {
+        "text": "On this strip, that's five circles, and the space left over is shared equally on both sides.",
+        "file": "vo/fit-5.wav",
+        "seconds": 6.32
+      }
+    ]
+  },
+  {
+    "id": "hex",
+    "lines": [
+      {
+        "text": "Can we squeeze in more circles? Yes!",
+        "file": "vo/hex-1.wav",
+        "seconds": 2.6
+      },
+      {
+        "text": "Look at how oranges are stacked at a fruit shop.",
+        "file": "vo/hex-2.wav",
+        "seconds": 3.4
+      },
+      {
+        "text": "Every other row slides over by half a circle, and drops into the dips of the row below.",
+        "file": "vo/hex-3.wav",
+        "seconds": 5.16
+      },
+      {
+        "text": "Three neighbouring circles make a perfect triangle, and a famous rule called Pythagoras tells us exactly how close the rows can get.",
+        "file": "vo/hex-4.wav",
+        "seconds": 9.14
+      },
+      {
+        "text": "On one page, that's one hundred and five extra circles!",
+        "file": "vo/hex-5.wav",
+        "seconds": 3.63
+      }
+    ]
+  },
+  {
+    "id": "colour",
+    "lines": [
+      {
+        "text": "Next, colours.",
+        "file": "vo/colour-1.wav",
+        "seconds": 1.72
+      },
+      {
+        "text": "A computer stores every colour as three numbers: red, green and blue.",
+        "file": "vo/colour-2.wav",
+        "seconds": 4.84
+      },
+      {
+        "text": "But those numbers can trick us.",
+        "file": "vo/colour-3.wav",
+        "seconds": 2.25
+      },
+      {
+        "text": "These two yellows look almost the same, even though their numbers are far apart.",
+        "file": "vo/colour-4.wav",
+        "seconds": 5.59
+      },
+      {
+        "text": "These two blues look really different, even though their numbers are close.",
+        "file": "vo/colour-5.wav",
+        "seconds": 4.5
+      },
+      {
+        "text": "So DotCraft uses a special colour map that matches how our eyes see, and measures distances on it, just like with a ruler.",
+        "file": "vo/colour-6.wav",
+        "seconds": 8.28
+      }
+    ]
+  },
+  {
+    "id": "pen",
+    "lines": [
+      {
+        "text": "Now, which pen should colour this circle on her cheek?",
+        "file": "vo/pen-1.wav",
+        "seconds": 3.84
+      },
+      {
+        "text": "DotCraft measures the distance to every pen, and the closest one wins.",
+        "file": "vo/pen-2.wav",
+        "seconds": 4.78
+      },
+      {
+        "text": "This time, it's tan!",
+        "file": "vo/pen-3.wav",
+        "seconds": 1.77
+      }
+    ]
+  },
+  {
+    "id": "kmeans",
+    "lines": [
+      {
+        "text": "But how does DotCraft choose the pens in the first place?",
+        "file": "vo/kmeans-1.wav",
+        "seconds": 3.47
+      },
+      {
+        "text": "Imagine a playground game with two team captains.",
+        "file": "vo/kmeans-2.wav",
+        "seconds": 3.48
+      },
+      {
+        "text": "Every kid runs to the captain who is closest.",
+        "file": "vo/kmeans-3.wav",
+        "seconds": 2.97
+      },
+      {
+        "text": "Then each captain walks to the middle of their team.",
+        "file": "vo/kmeans-4.wav",
+        "seconds": 3.06
+      },
+      {
+        "text": "Some kids switch teams, and we play again, until nobody moves.",
+        "file": "vo/kmeans-5.wav",
+        "seconds": 4.25
+      },
+      {
+        "text": "Those captains are now the perfect colours!",
+        "file": "vo/kmeans-6.wav",
+        "seconds": 2.89
+      },
+      {
+        "text": "DotCraft plays this game with twenty-four captains and thousands of pixels. More captains means more detail.",
+        "file": "vo/kmeans-7.wav",
+        "seconds": 7.01
+      }
+    ]
+  },
+  {
+    "id": "average",
+    "lines": [
+      {
+        "text": "Here's another trick.",
+        "file": "vo/average-1.wav",
+        "seconds": 2.1
+      },
+      {
+        "text": "Each circle covers lots of tiny dots of the photo, called pixels.",
+        "file": "vo/average-2.wav",
+        "seconds": 4.38
+      },
+      {
+        "text": "If we only looked at the one pixel in the middle, a single bright speck could fool us.",
+        "file": "vo/average-3.wav",
+        "seconds": 5.38
+      },
+      {
+        "text": "So DotCraft takes an average of the whole area, giving the middle pixels a bigger vote.",
+        "file": "vo/average-4.wav",
+        "seconds": 6.08
+      },
+      {
+        "text": "That's why the picture stays smooth, and faces still look like faces.",
+        "file": "vo/average-5.wav",
+        "seconds": 4.71
+      }
+    ]
+  },
+  {
+    "id": "share",
+    "lines": [
+      {
+        "text": "Last trick: what if we only have a dark pen and a light pen?",
+        "file": "vo/share-1.wav",
+        "seconds": 3.81
+      },
+      {
+        "text": "If we just pick the nearest pen for every circle, the picture jumps from dark to light all at once.",
+        "file": "vo/share-2.wav",
+        "seconds": 6.51
+      },
+      {
+        "text": "So DotCraft shares its mistakes.",
+        "file": "vo/share-3.wav",
+        "seconds": 2.44
+      },
+      {
+        "text": "When a circle comes out too dark, its neighbours get a little extra lightness.",
+        "file": "vo/share-4.wav",
+        "seconds": 5.27
+      },
+      {
+        "text": "Bit by bit, the dots blend into a smooth fade.",
+        "file": "vo/share-5.wav",
+        "seconds": 3.03
+      }
+    ]
+  },
+  {
+    "id": "outro",
+    "lines": [
+      {
+        "text": "Counting, triangles, distances, averages and sharing.",
+        "file": "vo/outro-1.wav",
+        "seconds": 3.82
+      },
+      {
+        "text": "That's the maths that turns a painting into a page you can colour.",
+        "file": "vo/outro-2.wav",
+        "seconds": 4.16
+      },
+      {
+        "text": "Now it's your turn. Pick a picture, grab your pens, and make your own dot art with DotCraft!",
+        "file": "vo/outro-3.wav",
+        "seconds": 6.09
+      }
+    ]
+  }
+]

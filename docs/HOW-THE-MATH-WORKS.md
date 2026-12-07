@@ -2,6 +2,10 @@
 
 DotCraft turns a photo into a page of numbered circles you colour in. That sounds like art, but under the hood it is mostly maths you may already know from school: division, Pythagoras, ratios, averages and the distance formula. A few bigger ideas come from computer graphics.
 
+Short on time, or explaining it to a child? Watch the [3½-minute video version](https://github.com/Venkateshvenki404224/dotcraft/blob/main/.github/video/how-dotcraft-uses-maths.mp4) first.
+
+[![Play the video: How maths makes dot art](../.github/video/poster.png)](https://github.com/Venkateshvenki404224/dotcraft/blob/main/.github/video/how-dotcraft-uses-maths.mp4)
+
 This page walks through each idea the way a maths video would:
 
 > **The problem** → **the picture** → **the idea** → **the formula** → **a worked example** → **where DotCraft uses it**
