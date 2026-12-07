@@ -1,0 +1,17 @@
+.venv/
+node_modules/
+__pycache__/
+.pytest_cache/
+frontend/dist/
+*.pyc
+storage/*
+!storage/.gitkeep
+exports/*
+!exports/.gitkeep
+tmp/
+.DS_Store
+*.log
+
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
