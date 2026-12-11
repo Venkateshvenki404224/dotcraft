@@ -270,3 +270,5 @@ The showcase and screenshot paintings are public-domain works, downloaded from [
 ## License
 
 [GNU Affero General Public License v3.0](LICENSE). If you run a modified DotCraft as a network service, you must offer its source code to the people who use it.
+
+**What you make is yours.** Pages, books and other files you make with DotCraft are yours to use, print and sell, including the built-in instructions text and the "Made with DotCraft" footer. The AGPL covers DotCraft's code, not what you make with it. The pictures you put in must be your own or free to use.
