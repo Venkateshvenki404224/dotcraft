@@ -1,6 +1,13 @@
 /** Thin client for the local FastAPI engine. Every request stays on 127.0.0.1. */
 
-export class ApiError extends Error {}
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
 
 async function readError(res: Response, fallback: string) {
   try {
@@ -26,7 +33,7 @@ export async function api<T = unknown>(
     body: body === undefined ? undefined : isForm ? body : JSON.stringify(body),
   });
   if (!res.ok)
-    throw new ApiError(await readError(res, `Request failed (${res.status})`));
+    throw new ApiError(await readError(res, `Request failed (${res.status})`), res.status);
   return res.json();
 }
 
@@ -36,6 +43,7 @@ export async function download(path: string, filename: string) {
   if (!res.ok)
     throw new ApiError(
       await readError(res, "Export failed. Check the page size and try again."),
+      res.status,
     );
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");

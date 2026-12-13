@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router";
+import { Link, useLocation, useNavigate, useParams } from "react-router";
 import { ArrowDown, ArrowUp, BookOpen, Copy, Download, FileJson, Info, MoreHorizontal, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Badge } from "@/components/ui/badge";
@@ -44,11 +44,18 @@ const blankBook = (): Book => ({
   costs: defaultCosts,
 });
 
-const sizeKey = (p: ProjectSummary) =>
-  `${p.config.paper}|${p.config.orientation}|${p.config.paper === "custom" ? `${p.config.custom_width}x${p.config.custom_height}` : ""}`;
+const PAPER: Record<string, [number, number]> = { A3: [297, 420], A4: [210, 297], A5: [148, 210] };
+
+/** Physical page size in mm, worked out as the backend does (Config.size), so books mix only what prints alike. */
+const sizeKey = ({ config: c }: ProjectSummary) => {
+  const [a, b] = PAPER[c.paper] ?? [c.custom_width, c.custom_height];
+  const [short, long] = [Math.min(a, b), Math.max(a, b)];
+  return c.orientation === "portrait" ? `${short}x${long}` : `${long}x${short}`;
+};
 
 export function BooksPage() {
   const { id } = useParams();
+  const location = useLocation();
   const { books, projects, loading, refresh } = useLibrary();
   const navigate = useNavigate();
   const confirm = useConfirm();
@@ -59,9 +66,10 @@ export function BooksPage() {
 
   useEffect(() => {
     setBook(saved ? structuredClone(saved) : blankBook());
-    // Reset the draft only when switching books, not when the list refreshes.
+    // Reset the draft when switching books or clicking "New book" (a new location key),
+    // not when the list refreshes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, !!saved]);
+  }, [id, !!saved, location.key]);
 
   const pages = book.project_ids.map((pid) => projects.find((p) => p.id === pid));
   const separateKeys = pages.filter((p) => p?.config.legend === "separate").length;

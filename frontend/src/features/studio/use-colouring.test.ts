@@ -216,4 +216,21 @@ describe("saving progress", () => {
     expect(apiMock).toHaveBeenCalledTimes(1);
     expect(apiMock.mock.calls[0][2]).toEqual({ filled: [1, 2], revision: "r1" });
   });
+
+  it("sends a waiting save at once when the studio closes", () => {
+    const { result, unmount } = renderHook(() => useColouring(makeProject()));
+    act(() => result.current.addStroke([4]));
+    unmount(); // e.g. clicking Library within 500 ms of the stroke
+    expect(apiMock).toHaveBeenCalledWith("/projects/p1/progress", "PUT", expect.objectContaining({ filled: [4] }));
+  });
+
+  it("sends a waiting save before switching to another artwork", () => {
+    const first = makeProject();
+    const second = makeProject({ id: "p2", revision: "r2" });
+    const { result, rerender } = renderHook(({ p }) => useColouring(p), { initialProps: { p: first } });
+    act(() => result.current.addStroke([6]));
+    rerender({ p: second });
+    expect(apiMock).toHaveBeenCalledWith("/projects/p1/progress", "PUT", expect.objectContaining({ filled: [6] }));
+    expect(apiMock).not.toHaveBeenCalledWith("/projects/p2/progress", expect.anything(), expect.anything());
+  });
 });

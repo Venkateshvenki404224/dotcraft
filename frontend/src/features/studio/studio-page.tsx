@@ -85,7 +85,7 @@ export function StudioPage() {
       })
       .catch((e) => {
         if (!alive) return;
-        if (e instanceof ApiError) setMissing(true);
+        if (e instanceof ApiError && e.status === 404) setMissing(true);
         else toast.error(errorMessage(e));
       });
     return () => {
@@ -95,7 +95,11 @@ export function StudioPage() {
 
   // Ask before leaving the studio with settings that were never applied.
   const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname,
+    ({ currentLocation, nextLocation }) =>
+      dirty &&
+      currentLocation.pathname !== nextLocation.pathname &&
+      // "Use another picture" already used these settings for the new artwork.
+      !(nextLocation.state as { settingsUsed?: boolean } | null)?.settingsUsed,
   );
   useEffect(() => {
     if (blocker.state !== "blocked") return;

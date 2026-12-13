@@ -24,7 +24,8 @@ export function AppSidebar() {
   const { projects } = useLibrary();
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
-  const studioId = lastProjectId() ?? projects[0]?.id;
+  const last = lastProjectId();
+  const studioId = projects.some((p) => p.id === last) ? last : projects[0]?.id;
   const recent = [...projects]
     .sort((a, b) => b.updated.localeCompare(a.updated))
     .slice(0, 5);

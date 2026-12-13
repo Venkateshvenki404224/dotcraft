@@ -41,7 +41,7 @@ export function NewArtworkDialog({ open, onOpenChange, config }: Props) {
       });
       await refresh();
       onOpenChange(false);
-      navigate(`/studio/${project.id}`);
+      navigate(`/studio/${project.id}`, { state: { settingsUsed: !!config } });
     } catch (e) {
       toast.error(errorMessage(e));
     } finally {

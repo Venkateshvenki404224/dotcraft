@@ -35,9 +35,14 @@ export function useColouring(project: Project | null) {
   const loaded = useRef<Set<number> | null>(null);
   // Set when a project (re)loads: in that commit `filled` still holds the previous state.
   const stale = useRef(false);
+  // The database save waiting out its 500 ms pause. Sent early, not dropped,
+  // when the artwork changes or the studio closes, so a last stroke is kept.
+  const pending = useRef<(() => void) | null>(null);
+  useEffect(() => () => pending.current?.(), []);
 
   useEffect(() => {
     if (!project) return;
+    pending.current?.();
     const initial = initialFilled(project);
     // Skip the first save only when the database already holds exactly this progress.
     const inDatabase = initial.size === project.progress.length && project.progress.every((d) => initial.has(d));
@@ -69,14 +74,18 @@ export function useColouring(project: Project | null) {
     } catch {
       toast.warning("Browser storage is full. Progress is still saved in the local database.");
     }
-    const timer = setTimeout(() => {
+    const save = () => {
+      pending.current = null;
       api(`/projects/${project.id}/progress`, "PUT", {
         filled: [...filled],
         revision: project.revision,
       }).catch(() =>
         toast.warning("Could not reach the local database. Progress is kept in this browser."),
       );
-    }, 500);
+    };
+    pending.current = save;
+    const timer = setTimeout(save, 500);
+    // A newer change replaces this save; the latest one is always the pending one.
     return () => clearTimeout(timer);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [filled, id, revision]);
