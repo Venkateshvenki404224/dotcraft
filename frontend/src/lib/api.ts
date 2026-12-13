@@ -14,7 +14,9 @@ async function readError(res: Response, fallback: string) {
     const data = await res.json();
     if (typeof data.detail === "string") return data.detail;
     if (Array.isArray(data.detail))
-      return data.detail.map((d: { msg: string }) => d.msg).join(". ");
+      return data.detail
+        .map((d: { msg: string }) => d.msg.replace(/^Value error, /, ""))
+        .join(". ");
   } catch {
     /* response had no JSON body */
   }

@@ -123,13 +123,15 @@ def generate(path: Path, config):
     for c, index in zip(kept, indices):
         c["colour"] = int(index)
     counts = np.bincount(indices, minlength=len(palette))
+    # A saved pen set names its own pens; otherwise describe the colour.
+    names = config.custom_names if config.palette_mode == "custom" else []
     entries = [
         {
             "index": i,
             "code": str(i + 1) if config.codes == "numbers" else chr(65 + i),
             "hex": "#" + "".join(f"{int(channel):02x}" for channel in rgb),
             "rgb": [int(n) for n in rgb],
-            "name": colour_name(rgb),
+            "name": (names[i] if i < len(names) else "") or colour_name(rgb),
             "count": int(counts[i]),
         }
         for i, rgb in enumerate(palette)

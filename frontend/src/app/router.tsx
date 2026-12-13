@@ -21,6 +21,8 @@ export const router = createBrowserRouter([
       // Each page loads on first visit, so the studio's code is only fetched when it opens.
       { path: "library", lazy: () => import("@/features/library/library-page").then((m) => ({ Component: m.LibraryPage })) },
       { path: "studio/:id", lazy: () => import("@/features/studio/studio-page").then((m) => ({ Component: m.StudioPage })) },
+      { path: "pens", lazy: () => import("@/features/pens/pens-page").then((m) => ({ Component: m.PensPage })) },
+      { path: "pens/:id", lazy: () => import("@/features/pens/pen-set-editor").then((m) => ({ Component: m.PenSetEditor })) },
       { path: "books/:id?", lazy: () => import("@/features/books/books-page").then((m) => ({ Component: m.BooksPage })) },
       { path: "*", element: <NotFoundPage /> },
     ],

@@ -18,6 +18,11 @@ export interface Config {
   code_position: string;
   palette_mode: string;
   custom_palette: string[];
+  /** One name per custom colour, printed in the colour key. */
+  custom_names?: string[];
+  /** Name and id of the saved pen set the custom colours came from. */
+  pen_set?: string;
+  pen_set_id?: string;
   brightness: number;
   contrast: number;
   saturation: number;
@@ -131,3 +136,19 @@ export const defaultCosts: Costs = {
   instruction_pages: 1,
   background: "black",
 };
+export interface Pen {
+  hex: string;
+  name: string;
+}
+/** A physical pen set. Pen n always prints as colour code n. */
+export interface PenSet {
+  id?: string;
+  name: string;
+  pens: Pen[];
+  default: boolean;
+  /** Smallest circle, in mm, these pens fill cleanly. */
+  circle: number;
+  /** False while the set still uses approximate starter colours. */
+  measured: boolean;
+  updated?: string;
+}

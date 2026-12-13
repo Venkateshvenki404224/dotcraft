@@ -4,6 +4,8 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from uuid import uuid4
 
+KINDS = ("projects", "books", "pens")
+
 
 class RevisionConflict(ValueError):
     pass
@@ -17,6 +19,7 @@ class Store:
             db.executescript("""PRAGMA journal_mode=WAL;
             CREATE TABLE IF NOT EXISTS projects(id TEXT PRIMARY KEY, name TEXT NOT NULL, data TEXT NOT NULL, updated TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS books(id TEXT PRIMARY KEY, name TEXT NOT NULL, data TEXT NOT NULL, updated TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS pens(id TEXT PRIMARY KEY, name TEXT NOT NULL, data TEXT NOT NULL, updated TEXT NOT NULL);
             CREATE TABLE IF NOT EXISTS exports(id INTEGER PRIMARY KEY, project_id TEXT, format TEXT, created TEXT);
             """)
 
@@ -31,7 +34,7 @@ class Store:
             db.close()
 
     def save(self, data, kind="projects"):
-        assert kind in ("projects", "books")
+        assert kind in KINDS
         data = {
             **data,
             "id": data.get("id") or uuid4().hex,
@@ -68,7 +71,7 @@ class Store:
         return data
 
     def get(self, id, kind="projects"):
-        assert kind in ("projects", "books")
+        assert kind in KINDS
         with self.connection() as db:
             row = db.execute(f"SELECT data FROM {kind} WHERE id=?", (id,)).fetchone()
         if row is None:
@@ -76,7 +79,7 @@ class Store:
         return json.loads(row["data"])
 
     def list(self, kind="projects"):
-        assert kind in ("projects", "books")
+        assert kind in KINDS
         with self.connection() as db:
             rows = db.execute(
                 f"SELECT data FROM {kind} ORDER BY updated DESC"
@@ -84,7 +87,7 @@ class Store:
         return [json.loads(r["data"]) for r in rows]
 
     def delete(self, id, kind="projects"):
-        assert kind in ("projects", "books")
+        assert kind in KINDS
         self.get(id, kind)
         with self.connection() as db:
             db.execute(f"DELETE FROM {kind} WHERE id=?", (id,))

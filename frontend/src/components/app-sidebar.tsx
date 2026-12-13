@@ -1,5 +1,5 @@
 import { Link, useLocation } from "react-router";
-import { BookOpen, Brush, LayoutGrid, Laptop, Moon, Sun } from "lucide-react";
+import { BookOpen, Brush, LayoutGrid, Laptop, Moon, Palette, Sun } from "lucide-react";
 import { useTheme } from "@/components/theme-provider";
 import {
   Sidebar,
@@ -39,6 +39,7 @@ export function AppSidebar() {
     },
     { label: "Library", icon: LayoutGrid, to: "/library", active: pathname === "/library", badge: projects.length },
     { label: "Books", icon: BookOpen, to: "/books", active: pathname.startsWith("/books") },
+    { label: "My pens", icon: Palette, to: "/pens", active: pathname.startsWith("/pens") },
   ];
 
   return (

@@ -69,3 +69,11 @@ The revised brief is authoritative: printable colour-by-number activities with w
 - FastAPI now serves `index.html` for any non-API path so client routes survive a reload; a backend test covers this, including path traversal.
 - Audited with Hallmark's `sloplint` (nutlope/hallmark): from 50 FAIL / 121 REFLEX / 6 WARN to 1 FAIL / 0 / 0. The remaining check is the Hallmark stamp, which applies only to pages Hallmark itself generates.
 - Verification: 57 backend tests, strict TypeScript, production build and 5 Playwright workflows (including a no-internet-requests check for the studio) pass. README screenshots regenerated from an isolated instance with public-domain paintings and built-in samples.
+
+## My pens — 13 December 2026
+- User asked how to buy matching pens, then for a "My pens" feature and for built-in purchase suggestions.
+- Pen sets are saved in SQLite (`pens` table, `/api/pens` CRUD). Pen n is always code n; pen names flow into the colour key, reference page and book instructions. One set can be the default for new artworks, with its own minimum circle size (5 mm default for bold sketch-pen tips).
+- A4 swatch sheet PDF (`/api/pens/<id>/swatch-sheet.pdf`, or blank with `?count=`). The editor reads colours from a photo of the coloured sheet in the browser: average of a small area, with optional correction that scales channels so the photographed paper becomes white. The photo is never uploaded.
+- Studio palette menu lists saved sets, warns when the set changed since the artwork was made or when circles are smaller than the pens can fill.
+- Five suggested sets (DOMS Aqua 24, Camel 24, Faber-Castell Connector, Faber-Castell Triangular pencils, DOMS pencils) with store links. Makers do not publish ink colours, so sets started from a suggestion are marked "approximate colours" until read from a photo.
+- Verification: 64 backend tests, 55 Vitest unit tests, strict TypeScript, production build and 6 Playwright workflows (new: suggestion → photo reading with paper correction → save → default set numbers a new artwork) pass.

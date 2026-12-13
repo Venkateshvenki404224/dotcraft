@@ -1,3 +1,4 @@
+import { Link } from "react-router";
 import { Grid2x2, Hexagon, ImagePlus, RotateCw } from "lucide-react";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
@@ -5,8 +6,11 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Textarea } from "@/components/ui/textarea";
 import { NumberField, SegmentedField, SelectField, SliderField, SwitchField } from "@/components/form-fields";
+import { useLibrary } from "@/app/library-context";
 import { imageUrl } from "@/lib/api";
+import { maxCodeSize } from "@/lib/colour";
 import type { Config } from "@/types";
+import { applyCustomColours, applyPaletteMode, applyPenSet, penSetStatus, penSetValue } from "@/features/pens/pen-config";
 
 const PRESETS = [
   { value: "2,24", label: "Photo detail: 2 mm, 24 colours" },
@@ -16,8 +20,14 @@ const PRESETS = [
   { value: "10,6", label: "Beginner: 10 mm, 6 colours" },
 ] as const;
 
-/** Largest code (pt) that still fits inside a circle of this diameter (mm). */
-export const maxCodeSize = (diameter: number) => Math.floor(((diameter * 0.78) / (0.352778 * 1.25)) * 2) / 2;
+export { maxCodeSize };
+
+const PALETTE_MODES = [
+  { value: "6", label: "Generic 6 colours" },
+  { value: "12", label: "Generic 12 colours" },
+  { value: "24", label: "Generic 24 colours" },
+  { value: "custom", label: "Type HEX colours" },
+];
 
 export function applyPreset(c: Config, value: string): Config {
   const [d, colours] = value.split(",").map(Number);
@@ -61,6 +71,13 @@ export function SettingsPanel({ config: c, setConfig, imageId, dirty, busy, onAp
     } else setConfig({ ...c, [key]: value });
   };
   const preset = presetFor(c);
+  const { penSets } = useLibrary();
+  const pens = penSetStatus(c, penSets);
+  const paletteValue = pens.set ? penSetValue(pens.set.id!) : c.palette_mode;
+  const choosePalette = (value: string) => {
+    const set = penSets.find((s) => penSetValue(s.id!) === value);
+    setConfig(set ? applyPenSet(c, set) : applyPaletteMode(c, value));
+  };
 
   return (
     <div className="flex h-full min-h-0 flex-col">
@@ -171,23 +188,51 @@ export function SettingsPanel({ config: c, setConfig, imageId, dirty, busy, onAp
               <FieldGroup className="gap-4">
                 <SelectField
                   label="Palette"
-                  value={c.palette_mode}
-                  onChange={(v) => set("palette_mode", v)}
+                  value={paletteValue}
+                  onChange={choosePalette}
                   options={[
                     { value: "auto", label: "Extract from the picture" },
-                    { value: "6", label: "6-colour pen set" },
-                    { value: "12", label: "12-colour pen set" },
-                    { value: "24", label: "24-colour pen set" },
-                    { value: "custom", label: "My own pen colours" },
+                    ...penSets.map((s) => ({ value: penSetValue(s.id!), label: `${s.name} (${s.pens.length} pens)` })),
+                    ...PALETTE_MODES,
                   ]}
                   description={
-                    c.palette_mode === "auto" ? undefined : "Pen sets are digital approximations, not a brand. Test your pens on paper."
+                    pens.set ? (
+                      <>
+                        Code 5 is pen 5 in “{pens.set.name}”. <Link to={`/pens/${pens.set.id}`} className="underline underline-offset-2">Edit these pens</Link>
+                      </>
+                    ) : c.palette_mode === "auto" ? (
+                      <>
+                        To number sheets for pens you own, <Link to="/pens" className="underline underline-offset-2">save them in My pens</Link>.
+                      </>
+                    ) : pens.deleted ? (
+                      `Made with the pen set “${c.pen_set}”, which has been deleted. The colours are kept.`
+                    ) : (
+                      "Generic colours are digital approximations, not a brand. Test your pens on paper."
+                    )
                   }
                 />
+                {pens.set && pens.stale && (
+                  <div className="grid gap-2 rounded-lg bg-muted p-3 text-sm">
+                    <p>“{pens.set.name}” has changed since this artwork was made.</p>
+                    <Button variant="outline" size="sm" className="w-fit" onClick={() => setConfig(applyPenSet(c, pens.set!))}>
+                      Use the latest colours
+                    </Button>
+                  </div>
+                )}
+                {pens.set && c.diameter < pens.set.circle && (
+                  <div className="grid gap-2 rounded-lg bg-muted p-3 text-sm">
+                    <p>
+                      These pens need circles of at least {pens.set.circle} mm. At {c.diameter} mm the ink will spill into the next circle.
+                    </p>
+                    <Button variant="outline" size="sm" className="w-fit" onClick={() => set("diameter", pens.set!.circle)}>
+                      Use {pens.set.circle} mm circles
+                    </Button>
+                  </div>
+                )}
                 {c.palette_mode === "auto" && (
                   <SliderField label="Number of colours" min={2} max={24} value={c.colours} onChange={(v) => set("colours", v)} />
                 )}
-                {c.palette_mode === "custom" && (
+                {c.palette_mode === "custom" && !pens.set && (
                   <Field>
                     <FieldLabel htmlFor="custom-palette">Pen colours</FieldLabel>
                     <Textarea
@@ -195,7 +240,7 @@ export function SettingsPanel({ config: c, setConfig, imageId, dirty, busy, onAp
                       rows={3}
                       className="font-mono text-sm"
                       value={c.custom_palette.join(", ")}
-                      onChange={(e) => set("custom_palette", e.target.value.split(",").map((v) => v.trim()))}
+                      onChange={(e) => setConfig(applyCustomColours(c, e.target.value.split(",").map((v) => v.trim())))}
                     />
                     <FieldDescription>HEX colours separated by commas, for example #1F6FB2, #E94F37.</FieldDescription>
                   </Field>

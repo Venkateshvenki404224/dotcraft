@@ -14,6 +14,7 @@ import { useLibrary } from "@/app/library-context";
 import { api, errorMessage } from "@/lib/api";
 import { cn } from "@/lib/utils";
 import type { Config, Project } from "@/types";
+import { newArtworkConfig } from "@/features/pens/pen-config";
 
 const ACCEPT = ["image/png", "image/jpeg", "image/webp"];
 
@@ -25,7 +26,10 @@ interface Props {
 }
 
 export function NewArtworkDialog({ open, onOpenChange, config }: Props) {
-  const { samples, refresh } = useLibrary();
+  const { samples, penSets, refresh } = useLibrary();
+  // Without carried-over settings, new artworks use the default pen set, if there is one.
+  const defaultPens = config ? undefined : penSets.find((s) => s.default);
+  const settings = config ?? (defaultPens ? newArtworkConfig(defaultPens) : undefined);
   const navigate = useNavigate();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState<string | null>(null);
@@ -37,7 +41,7 @@ export function NewArtworkDialog({ open, onOpenChange, config }: Props) {
       const project = await api<Project>("/generate", "POST", {
         image_id: await imageId(),
         name,
-        ...(config ? { config } : {}),
+        ...(settings ? { config: settings } : {}),
       });
       await refresh();
       onOpenChange(false);
@@ -72,7 +76,9 @@ export function NewArtworkDialog({ open, onOpenChange, config }: Props) {
           <DialogDescription>
             {config
               ? "Start from another picture. Your current page, dot and colour settings carry over."
-              : "Start from your own picture or one of the built-in samples."}
+              : defaultPens
+                ? `Start from your own picture or a sample. It will be numbered for your “${defaultPens.name}” pens.`
+                : "Start from your own picture or one of the built-in samples."}
           </DialogDescription>
         </DialogHeader>
 

@@ -17,10 +17,25 @@ from fastapi.staticfiles import StaticFiles
 from app.branding import BRAND
 from app.database.store import RevisionConflict, Store
 from app.engine.mosaic import generate, validate_image
-from app.exporters.pdf import artwork_pdf, book_pdf, calibration_pdf, reference_pdf
+from app.engine.palette import colour_name, hex_rgb
+from app.exporters.pdf import (
+    artwork_pdf,
+    book_pdf,
+    calibration_pdf,
+    reference_pdf,
+    swatch_sheet_pdf,
+)
 from app.exporters.png import artwork_png
 from app.exporters.svg import artwork_svg
-from app.models.schemas import Book, Costs, GenerateRequest, Progress, Rename
+from app.models.schemas import (
+    PENS,
+    Book,
+    Costs,
+    GenerateRequest,
+    PenSet,
+    Progress,
+    Rename,
+)
 from app.services.costs import calculate
 from app.services.samples import SAMPLES, make_samples
 
@@ -384,6 +399,77 @@ def export_book_json(id: str):
         json.dumps({"generator": BRAND} | b, indent=2),
         media_type="application/json",
         headers={"Content-Disposition": 'attachment; filename="book.json"'},
+    )
+
+
+def get_pen_set(id):
+    try:
+        return store.get(id, "pens")
+    except KeyError:
+        raise HTTPException(404, "Pen set not found.")
+
+
+def save_pen_set(req: PenSet, id=None):
+    # Only one pen set can be the default for new artworks.
+    if req.default:
+        for other in store.list("pens"):
+            if other["default"] and other["id"] != id:
+                store.save(other | {"default": False}, "pens")
+    return store.save(req.model_dump() | {"id": id}, "pens")
+
+
+@app.get("/api/pens")
+def pen_sets():
+    """Saved pen sets: the default first, then the most recently changed."""
+    return sorted(store.list("pens"), key=lambda s: not s["default"])
+
+
+@app.get("/api/pens/starter")
+def starter_pens():
+    """DotCraft's generic 24 pen colours, a starting point for a new pen set."""
+    return [{"hex": h, "name": colour_name(hex_rgb(h))} for h in PENS]
+
+
+@app.get("/api/pens/swatch-sheet.pdf")
+def blank_swatch_sheet(count: int = Query(24, ge=2, le=24)):
+    return Response(
+        swatch_sheet_pdf(f"{count} pens", [""] * count),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="swatch-sheet.pdf"'},
+    )
+
+
+@app.post("/api/pens", status_code=201)
+def create_pen_set(req: PenSet):
+    return save_pen_set(req)
+
+
+@app.get("/api/pens/{id}")
+def pen_set(id: str):
+    return get_pen_set(id)
+
+
+@app.put("/api/pens/{id}")
+def update_pen_set(id: str, req: PenSet):
+    get_pen_set(id)
+    return save_pen_set(req, id)
+
+
+@app.delete("/api/pens/{id}")
+def delete_pen_set(id: str):
+    """Artworks keep their own copy of the colours, so deleting a set is safe."""
+    get_pen_set(id)
+    store.delete(id, "pens")
+    return {"deleted": True}
+
+
+@app.get("/api/pens/{id}/swatch-sheet.pdf")
+def swatch_sheet(id: str):
+    s = get_pen_set(id)
+    return Response(
+        swatch_sheet_pdf(s["name"], [p["name"] for p in s["pens"]]),
+        media_type="application/pdf",
+        headers={"Content-Disposition": 'attachment; filename="swatch-sheet.pdf"'},
     )
 
 

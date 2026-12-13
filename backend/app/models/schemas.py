@@ -54,6 +54,11 @@ class Config(BaseModel):
     custom_palette: list[str] = Field(
         default_factory=lambda: PENS[:6], min_length=2, max_length=24
     )
+    # Names printed in the colour key for a custom palette, one per pen, in order.
+    custom_names: list[str] = Field(default_factory=list, max_length=24)
+    # The saved pen set these custom colours came from, kept so sheets can name it.
+    pen_set: str = Field("", max_length=60)
+    pen_set_id: str = Field("", max_length=40)
     brightness: float = Field(1, ge=0.2, le=2)
     contrast: float = Field(1, ge=0.2, le=2)
     saturation: float = Field(1, ge=0, le=2)
@@ -77,6 +82,14 @@ class Config(BaseModel):
         if len(set(v.lower() for v in values)) != len(values):
             raise ValueError("Pen colours must be unique.")
         return [v.lower() for v in values]
+
+    @field_validator("custom_names")
+    @classmethod
+    def names_valid(cls, values):
+        values = [v.strip() for v in values]
+        if any(len(v) > 40 for v in values):
+            raise ValueError("Pen names must be 40 characters or fewer.")
+        return values
 
     @property
     def size(self):
@@ -111,6 +124,11 @@ class Config(BaseModel):
 
     @model_validator(mode="after")
     def fits(self):
+        if self.palette_mode != "custom":
+            # Pen names and the pen set only describe a custom palette.
+            self.custom_names, self.pen_set, self.pen_set_id = [], "", ""
+        if self.custom_names and len(self.custom_names) != len(self.custom_palette):
+            raise ValueError("Give one name for each pen colour, or none.")
         w, h = self.size
         if (
             w - 2 * self.margin < self.diameter
@@ -175,3 +193,57 @@ class Book(BaseModel):
     project_ids: list[str] = Field(default_factory=list, min_length=1, max_length=200)
     answers: bool = True
     costs: Costs = Field(default_factory=Costs)
+
+
+HEX = re.compile(r"#[0-9a-fA-F]{6}")
+
+
+class Pen(BaseModel):
+    hex: str
+    name: str = Field("", max_length=40)
+
+    @field_validator("hex")
+    @classmethod
+    def hex_valid(cls, value):
+        if not HEX.fullmatch(value):
+            raise ValueError(
+                "Pen colours must be six-digit HEX values, such as #e53935."
+            )
+        return value.lower()
+
+    @field_validator("name")
+    @classmethod
+    def name_trimmed(cls, value):
+        return value.strip()
+
+
+class PenSet(BaseModel):
+    """A physical pen set the user owns. Pen n is always colour code n."""
+
+    name: str = Field(min_length=1, max_length=60)
+    pens: list[Pen] = Field(min_length=2, max_length=24)
+    default: bool = False
+    # Smallest circle these pens fill cleanly; bold sketch-pen tips need about 5 mm.
+    circle: float = Field(5, ge=2, le=15)
+    # False while the set still uses DotCraft's approximate starter colours.
+    measured: bool = False
+
+    @field_validator("name")
+    @classmethod
+    def name_present(cls, value):
+        value = value.strip()
+        if not value:
+            raise ValueError("Give the pen set a name.")
+        return value
+
+    @field_validator("pens")
+    @classmethod
+    def pens_unique(cls, pens):
+        seen = {}
+        for i, pen in enumerate(pens, 1):
+            if pen.hex in seen:
+                raise ValueError(
+                    f"Pens {seen[pen.hex]} and {i} have the same colour. Each pen needs its own colour."
+                )
+            seen[pen.hex] = i
+        return pens

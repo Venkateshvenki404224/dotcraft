@@ -142,7 +142,9 @@ def draw_reference(c, project, number=None, imprint=None):
     c.setFont("Helvetica", 7)
     for i, line in enumerate(
         [
-            "Match each code to a pen, marker or pencil.",
+            f"Code n is pen n in your {project['config']['pen_set']} set."
+            if project["config"].get("pen_set")
+            else "Match each code to a pen, marker or pencil.",
             "Try colours on spare paper before you begin.",
             "Digital swatches are guides; actual pen colours may differ.",
             f"{data['total']} circles  |  {len(data['palette'])} colours  |  {project['config']['diameter']:g} mm circles",
@@ -209,6 +211,69 @@ def calibration_pdf():
         12 * MM, 35 * MM, "A5 page: 148 x 210 mm. Measure stroke centre to centre."
     )
     draw_brand(c, 148, 5)
+    c.save()
+    return out.getvalue()
+
+
+def pens_line(projects):
+    """Name the pen set when every artwork in the book was made for the same one."""
+    sets = {p["config"].get("pen_set", "") for p in projects}
+    if len(sets) == 1 and (name := sets.pop()):
+        return f"2. Use your {name} pens. Code 5 means pen 5."
+    return "2. Choose matching pens, markers or pencils."
+
+
+def swatch_sheet_pdf(title, pens):
+    """A4 sheet with one numbered box per pen, to colour in and photograph.
+
+    `pens` is a list of names; blank names print just the number.
+    """
+    out = BytesIO()
+    w, h = 210, 297
+    c = new_canvas(out, f"{title} - pen swatch sheet", pagesize=(w * MM, h * MM))
+    c.setFillColor(HexColor("#203a46"))
+    c.setFont("Helvetica-Bold", 18)
+    c.drawString(15 * MM, (h - 22) * MM, "Pen swatch sheet")
+    c.setFont("Helvetica", 10)
+    c.drawString(15 * MM, (h - 29) * MM, title)
+    c.setFillColor(HexColor("#52636b"))
+    c.setFont("Helvetica", 8.5)
+    for i, line in enumerate(
+        [
+            "1. Colour each box solidly with the pen of that number. Go over it twice.",
+            "2. Let the ink dry, then photograph the sheet flat in daylight, without shadows.",
+            "3. In DotCraft, open My pens, choose Pick from photo and click each box in order.",
+        ]
+    ):
+        c.drawString(15 * MM, (h - 38 - i * 4.5) * MM, line)
+    cols, gap = 4, 6
+    bw = (w - 30 - gap * (cols - 1)) / cols
+    bh, row_h = 22, 33
+    top = h - 62
+    c.setLineWidth(0.25 * MM)
+    for i, name in enumerate(pens):
+        x = 15 + (i % cols) * (bw + gap)
+        y = top - (i // cols) * row_h
+        c.setFillColor(HexColor("#203a46"))
+        c.setFont("Helvetica-Bold", 10)
+        c.drawString(x * MM, y * MM, str(i + 1))
+        if name:
+            c.setFont("Helvetica", 8)
+            c.setFillColor(HexColor("#52636b"))
+            label = name
+            while label and c.stringWidth(label, "Helvetica", 8) > (bw - 8) * MM:
+                label = label[:-1]
+            c.drawString((x + 6) * MM, y * MM, label)
+        c.setStrokeColor(HexColor("#a1a1aa"))
+        c.rect(x * MM, (y - 2.5 - bh) * MM, bw * MM, bh * MM, fill=0, stroke=1)
+    c.setFillColor(HexColor("#52636b"))
+    c.setFont("Helvetica", 8)
+    c.drawString(
+        15 * MM,
+        14 * MM,
+        "Leave the rest of the page blank. DotCraft uses the paper to correct the photo's colour.",
+    )
+    draw_brand(c, w, 5)
     c.save()
     return out.getvalue()
 
@@ -289,7 +354,7 @@ def book_pdf(book, projects):
     for i, line in enumerate(
         [
             "1. Find the colour key for your artwork.",
-            "2. Choose matching pens, markers or pencils.",
+            pens_line(projects),
             "3. Colour every white circle with the matching code.",
             "4. Work one colour at a time, or one small area at a time.",
             "5. Watch the picture appear. Take your time and enjoy!",
