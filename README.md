@@ -15,7 +15,7 @@
 [![Offline](https://img.shields.io/badge/runs-offline-C0CA91)](#under-the-hood)
 
 <div>
-    <img width="1400" alt="DotCraft: Girl with a Pearl Earring as a 3 mm, 24-colour dot mosaic in the studio" src=".github/screenshots/hero.png">
+    <img width="1400" alt="DotCraft: Girl with a Pearl Earring as a 3 mm, 24-colour dot mosaic in the studio" src=".github/screenshots/studio.png">
 </div>
 
 [Key Features](#key-features) - [Video](#watch-the-maths-video) - [Showcase](#showcase) - [Install](#getting-started) - [Use the studio](#use-the-studio) - [Print](#print-examples) - [How the maths works](docs/HOW-THE-MATH-WORKS.md) - [Costs](#costs)
@@ -76,25 +76,25 @@ DotCraft does the geometry and the colour work for you, measured in millimetres 
     <summary>Screenshots</summary>
 
     <div>
-        <img width="1400" alt="The colouring sheet: white numbered circles ready to print" src=".github/screenshots/colouring-sheet.png">
+        <img width="1400" alt="The colouring sheet: white numbered circles ready to print" src=".github/screenshots/studio-colouring-sheet.png">
     </div>
     <div>
-        <img width="1400" alt="Colour it in: fill circles by colour and watch the picture appear" src=".github/screenshots/try-colouring.png">
+        <img width="1400" alt="Colour it in: fill circles by colour and watch the picture appear" src=".github/screenshots/studio-colour-it-in.png">
     </div>
     <div>
-        <img width="1400" alt="The artwork library" src=".github/screenshots/projects.png">
+        <img width="1400" alt="The artwork library" src=".github/screenshots/library.png">
     </div>
     <div>
-        <img width="1400" alt="Book builder with cover, instructions and four artworks" src=".github/screenshots/book-builder.png">
+        <img width="1400" alt="Books: cover, instructions and four artworks in page order" src=".github/screenshots/books.png">
     </div>
     <div>
-        <img width="1400" alt="Export options: PDF, SVG, PNG, CSV, JSON and calibration" src=".github/screenshots/export.png">
+        <img width="1400" alt="Export options: PDF, SVG, PNG, CSV, JSON and calibration" src=".github/screenshots/studio-export.png">
     </div>
     <div>
-        <img width="1400" alt="The studio in the dark theme, showing the original image" src=".github/screenshots/dark.png">
+        <img width="1400" alt="The studio in the dark theme, showing the original image" src=".github/screenshots/studio-dark.png">
     </div>
     <div>
-        <img width="390" alt="The studio on a phone" src=".github/screenshots/phone.png">
+        <img width="390" alt="The studio on a phone" src=".github/screenshots/studio-phone.png">
     </div>
 
     </details>
