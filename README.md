@@ -66,11 +66,11 @@ DotCraft does the geometry and the colour work for you, measured in millimetres 
 
 -   **Picture to mosaic in seconds:** upload a PNG, JPEG or WebP, or pick one of ten built-in samples. Crop, rotate, adjust brightness, contrast and saturation, then choose a square or hexagonal grid and a circle size from 2 mm (photo detail) to 15 mm (beginner).
 -   **Colours that make sense:** automatic palettes of up to 24 colours extracted in CIELAB, generic 6, 12 and 24 pen sets, or your own HEX palette. Optional error diffusion and smooth photo sampling keep faces and fine detail recognisable.
--   **Four views of every artwork:** Original, Quantized, Dot artwork and the Colouring sheet, all drawn from the same saved circle geometry, so what you see is what prints.
--   **Try colouring on screen:** pick a colour and click or drag over its circles. Wrong placements are ignored, undo and redo work per stroke, and progress survives reloads.
+-   **Four views of every artwork:** Original, Simplified, Dot artwork and the Colouring sheet, all drawn from the same saved circle geometry, so what you see is what prints.
+-   **Colour it in on screen:** pick a colour and click or drag over its circles. Wrong placements are ignored, undo and redo work per stroke, and progress survives reloads.
 -   **Print-exact exports:** vector PDFs where every circle is exactly the size you chose, SVG, 300 and 600 DPI PNG, palette CSV, project JSON and a printer calibration sheet. Every PDF page carries a small branding line in its bottom margin.
 -   **Colouring books:** build a book from saved artworks with a cover, instructions, a colour key for each page and optional answer pages. Set your own title and imprint, reorder pages, and estimate production cost, GST and profit.
--   **Private by default:** a projects library saved in SQLite on your computer, light and dark themes, and a layout that works on a phone.
+-   **Private by default:** an artwork library saved in SQLite on your computer, light and dark themes that follow your system, and a layout that works on a phone.
 
     <details>
     <summary>Screenshots</summary>
@@ -79,7 +79,7 @@ DotCraft does the geometry and the colour work for you, measured in millimetres 
         <img width="1400" alt="The colouring sheet: white numbered circles ready to print" src=".github/screenshots/colouring-sheet.png">
     </div>
     <div>
-        <img width="1400" alt="Try colouring: fill circles by colour and watch the picture appear" src=".github/screenshots/try-colouring.png">
+        <img width="1400" alt="Colour it in: fill circles by colour and watch the picture appear" src=".github/screenshots/try-colouring.png">
     </div>
     <div>
         <img width="1400" alt="The artwork library" src=".github/screenshots/projects.png">
@@ -106,7 +106,7 @@ The paintings in these screenshots are public-domain works (see [Credits](#credi
 -   **Engine:** Python 3.12 with Pillow, OpenCV, NumPy and scikit-learn (deterministic K-means in CIELAB). It is independent of the web layer, so you can call it from a script (see [Repository](#repository)).
 -   **API:** FastAPI on `127.0.0.1:8765`, with Swagger docs whose assets are served locally, so they work offline too.
 -   **Exports:** ReportLab for vector PDF, hand-written SVG, and Pillow for PNG with DPI metadata. Millimetres are canonical; PDF uses `points = mm × 72 / 25.4`.
--   **Studio:** React, TypeScript, Vite, Tailwind and Lucide icons, with a spatially indexed Canvas for colouring.
+-   **Studio:** React, TypeScript, Vite and Tailwind, with [shadcn/ui](https://ui.shadcn.com/) components on Radix primitives, React Router for pages, Lucide icons, the Geist typeface bundled locally, and a spatially indexed Canvas for colouring.
 -   **Storage:** SQLite plus local image files in `storage/` (gitignored).
 -   **Tests:** 56 backend tests (geometry, colour, PDF dimensions, books, costs, persistence, API) and 4 Playwright end-to-end workflows.
 
@@ -145,16 +145,16 @@ For a runtime-only Python installation, use `backend/requirements.txt`. `make se
 
 ## Use the studio
 
-1. Open **Sample library**, or upload a PNG, JPEG or WebP (up to 40 MB / 50 megapixels).
+1. In the **Library**, click **New artwork** and pick one of the ten samples, or drop in a PNG, JPEG or WebP (up to 40 MB / 50 megapixels).
 2. Set paper, orientation, diameter, spacing, margins and background. The current default is A5 portrait, 2 mm circles, 0.5 mm spacing, 5 mm margins, 24 extracted colours and a black background. Choose **Photo detail** for a tighter 0.2 mm gap. The original printable sample files retain the earlier 5 mm / eight-colour configuration.
 3. Choose automatic colours, a generic 6/12/24-colour pen set, or your own HEX palette. Generic colours are approximate digital references, not manufacturer colour specifications.
 4. Adjust the image crop, position, 90° rotation, brightness, contrast or saturation. Click **Apply changes** to regenerate and save. This resets digital colouring progress.
-5. Switch among Original, Quantized, Dot artwork and Colouring sheet. The image previews show the adjusted crop; the dot views and all exports share the same persisted circle geometry and palette assignments.
-6. Use **Try colouring** to select a colour and click or drag over matching circles. Incorrect placements are ignored. Undo/redo works per stroke (Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z). Progress survives reloads in browser storage and SQLite. Pan with the hand tool; zoom with the canvas toolbar.
-7. Export a template, completed artwork, colour key, SVG, PNG, CSV or JSON. The template PDF includes a separate colour-key page unless you place the legend below the artwork.
-8. Open **Book builder** to add and reorder saved artwork, set a title and imprint, include answer pages, save the book, estimate production costs and export its PDF. Books reference saved artwork, so regenerating a project updates future book exports. All pages in a book must share the same physical paper size and orientation.
+5. Switch among Original, Simplified, Dot artwork and Colouring sheet. The image previews show the adjusted crop; the dot views and all exports share the same persisted circle geometry and palette assignments.
+6. Use **Colour it in** to select a colour and click or drag over matching circles. Incorrect placements are ignored. Undo/redo works per stroke (Cmd/Ctrl-Z and Shift-Cmd/Ctrl-Z). Progress survives reloads in browser storage and SQLite. Pan with the hand tool; zoom with the canvas toolbar.
+7. Click **Export** to download the colouring sheet, answer page, colour key, SVG, PNG, CSV or JSON. The colouring sheet PDF includes a separate colour-key page unless you place the legend below the artwork.
+8. Open **Books** to add and reorder saved artwork, set a title and imprint, include answer pages, save the book, estimate production costs and export its PDF. Books reference saved artwork, so regenerating a project updates future book exports. All pages in a book must share the same physical paper size and orientation.
 
-The Projects library supports reopening, renaming, duplicating and deleting artwork. Saved books support the same operations in Book builder. An artwork used by a saved book cannot be deleted until it is removed from that book.
+The Library supports opening, renaming, duplicating and deleting artwork, and every page has its own address, so `/library`, `/studio/<id>` and `/books/<id>` can be bookmarked. Saved books can be duplicated, downloaded as JSON and deleted from **Books**. An artwork used by a saved book cannot be deleted until it is removed from that book.
 
 ## Print examples
 
@@ -224,7 +224,7 @@ backend/app/services/     Original samples and cost calculations
 backend/app/database/     SQLite persistence and export history
 backend/app/main.py       REST endpoints, local docs and production frontend host
 backend/tests/           Geometry, colour, PDF, book, costs, persistence and API tests
-frontend/src/            React editor, Canvas renderer, project/book workflows
+frontend/src/            React studio: app/ (layout, routes), features/ (studio, library, books, costs), components/ui (shadcn)
 frontend/tests/          Playwright end-to-end tests
 samples/                 Ten original, programmatically generated images
 storage/                 Local database, uploads and image previews (gitignored)

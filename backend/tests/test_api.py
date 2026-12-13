@@ -113,3 +113,24 @@ def test_upload_generate_update(client, sample_dir):
     ).json()
     assert updated["mosaic"]["total"] < 900 and updated["progress"] == []
     client.delete(f"/api/projects/{p['id']}")
+
+
+def test_frontend_routes_fall_back_to_index(client, tmp_path, monkeypatch):
+    import app.main as main
+
+    (tmp_path / "assets").mkdir()
+    (tmp_path / "index.html").write_text("<!doctype html><title>DotCraft</title>")
+    (tmp_path / "assets" / "app.js").write_text("console.log(1)")
+    (tmp_path.parent / "secret.txt").write_text("outside")
+    monkeypatch.setattr(main, "FRONTEND", tmp_path)
+
+    for route in ("/", "/library", "/studio/abc123", "/books/xyz"):
+        res = client.get(route)
+        assert res.status_code == 200 and "DotCraft" in res.text
+    assert client.get("/assets/app.js").text == "console.log(1)"
+    # Paths outside the build folder are never served.
+    assert "outside" not in client.get("/../secret.txt").text
+    assert "outside" not in client.get("/%2e%2e/secret.txt").text
+    # Unknown API paths still answer with a JSON 404, not the studio page.
+    res = client.get("/api/does-not-exist")
+    assert res.status_code == 404 and res.headers["content-type"].startswith("application/json")

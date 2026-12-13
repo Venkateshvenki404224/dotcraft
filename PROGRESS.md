@@ -60,3 +60,12 @@ The revised brief is authoritative: printable colour-by-number activities with w
 - Verified the interrupted 2 mm work: 54 backend tests, production build and 4 Playwright workflows (including the new 2 mm preset test) passed.
 - Added a small footer credit to every generated PDF page ("Made with DotCraft", or the book's branding text inside a book), placed in the bottom margin below the last circle row. Two new tests check presence and placement at the 2 mm minimum margin; 56 backend tests pass.
 - Relicensed under AGPL-3.0. README rewritten with screenshots in `.github/screenshots/` and a showcase of public-domain paintings (not shipped with the app).
+
+## Production UI rebuild — 13 December 2026
+- Rebuilt the studio frontend on shadcn/ui (Radix primitives, Nova preset, Geist bundled locally) with React Router. One shared layout (`src/app/app-layout.tsx`, sidebar + page header) wraps every page; Library, Studio and Books are separate routes with their own addresses (`/library`, `/studio/<id>`, `/books/<id>`), loaded per route.
+- Replaced the 1,050-line `App.tsx` and 1,550 lines of hand-written CSS with feature folders (`features/studio`, `library`, `books`, `costs`) and theme tokens tinted to the brand green, in light and dark (`data-theme`, follows the system by default).
+- Browser `confirm()`/`prompt()` replaced with AlertDialog and Dialog; toasts use Sonner; the book builder and library are pages instead of pop-ups; the studio's side panels become sheets below 1024 / 1280 px.
+- Fixes found while rebuilding: clearing a number field no longer writes `NaN` into the settings; the preset menu only shows a preset when every field it sets matches; opening an artwork no longer re-saves unchanged progress; toasts no longer cover the canvas toolbar; unused palette entries are hidden from the colour key.
+- FastAPI now serves `index.html` for any non-API path so client routes survive a reload; a backend test covers this, including path traversal.
+- Audited with Hallmark's `sloplint` (nutlope/hallmark): from 50 FAIL / 121 REFLEX / 6 WARN to 1 FAIL / 0 / 0. The remaining check is the Hallmark stamp, which applies only to pages Hallmark itself generates.
+- Verification: 57 backend tests, strict TypeScript, production build and 5 Playwright workflows (including a no-internet-requests check for the studio) pass. README screenshots regenerated from an isolated instance with public-domain paintings and built-in samples.

@@ -386,7 +386,17 @@ def export_book_json(id: str):
     )
 
 
-if (ROOT / "frontend/dist").exists():
-    app.mount(
-        "/", StaticFiles(directory=ROOT / "frontend/dist", html=True), name="frontend"
-    )
+FRONTEND = ROOT / "frontend/dist"
+
+
+@app.get("/{path:path}", include_in_schema=False)
+def frontend(path: str):
+    """Serve the built studio. Any other non-API path returns index.html so that
+    client-side routes such as /library or /studio/<id> survive a page reload."""
+    root = FRONTEND.resolve()
+    if path == "api" or path.startswith("api/") or not (root / "index.html").is_file():
+        raise HTTPException(404, "Not found.")
+    file = (root / path).resolve()
+    if path and file.is_file() and file.is_relative_to(root):
+        return FileResponse(file)
+    return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
