@@ -6,7 +6,9 @@ from pathlib import Path
 
 import reportlab
 from PIL import Image, ImageDraw, ImageFont
+from PIL.PngImagePlugin import PngInfo
 
+from app.branding import BRAND, brand_colour, footer
 from app.exporters.pdf import code_offset
 from app.models.schemas import Config
 
@@ -92,6 +94,20 @@ def artwork_png(project, dpi=300, mode="completed"):
                 fill="#263440",
                 anchor="rs",
             )
+    # Same credit, size and position as the PDF footer.
+    size, baseline, right = footer(w, cfg.margin)
+    draw.text(
+        (right * s, (h - baseline) * s),
+        BRAND,
+        font=ImageFont.truetype(
+            str(FONT_DIR / "Vera.ttf"), max(1, round(size * dpi / 72))
+        ),
+        fill=brand_colour(cfg.background),
+        anchor="rs",
+    )
+    info = PngInfo()
+    info.add_text("Software", BRAND)
+    info.add_text("Title", project["name"])
     out = BytesIO()
-    im.save(out, format="PNG", dpi=(dpi, dpi))
+    im.save(out, format="PNG", dpi=(dpi, dpi), pnginfo=info)
     return out.getvalue()

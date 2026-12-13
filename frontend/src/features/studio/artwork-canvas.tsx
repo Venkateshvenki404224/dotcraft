@@ -4,6 +4,10 @@ import { cn } from "@/lib/utils";
 import { paperLabel } from "@/lib/format";
 import { previewUrl } from "@/lib/api";
 
+/** Printed in the bottom margin of every page, image and PDF DotCraft makes. */
+export const BRAND = "Built by DotCraft";
+const PT = 72 / 25.4;
+
 // Print colours, not UI colours: the canvas draws exactly what the PDF prints.
 const PRINT = {
   circle: "#ffffff",
@@ -150,6 +154,18 @@ export function ArtworkCanvas({ project, mode, zoom, pan, filled, selected, onSt
         ctx.fillText(String(p.count), x + cw - 6, y + 0.8);
       });
     }
+
+    // The credit line, sized and placed exactly as in the PDF footer (backend/app/branding.py).
+    // A 1-unit font's width is the text's width-to-size ratio, as stringWidth(text, font, 1) in ReportLab.
+    ctx.font = "1px Arial";
+    const ratio = Math.max(ctx.measureText(BRAND).width, 1e-3);
+    const sizePt = Math.min(4.5, ((m.width / 3) * PT) / ratio);
+    const sizeMm = sizePt / PT; // canvas units are millimetres
+    ctx.fillStyle = c.background === "#000000" ? "#8c8c8c" : "#9a9a9a";
+    ctx.font = `${sizeMm}px Arial`;
+    ctx.textAlign = "right";
+    ctx.textBaseline = "alphabetic";
+    ctx.fillText(BRAND, m.width - Math.max(c.margin, 3), m.height - Math.max(0.6, c.margin / 2 - sizeMm * 0.36));
   }, [width, height, scale, m, c, mode, filled, source]);
 
   latestDraw.current = draw;

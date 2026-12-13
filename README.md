@@ -68,7 +68,7 @@ DotCraft does the geometry and the colour work for you, measured in millimetres 
 -   **Colours that make sense:** automatic palettes of up to 24 colours extracted in CIELAB, generic 6, 12 and 24 pen sets, or your own HEX palette. Optional error diffusion and smooth photo sampling keep faces and fine detail recognisable.
 -   **Four views of every artwork:** Original, Simplified, Dot artwork and the Colouring sheet, all drawn from the same saved circle geometry, so what you see is what prints.
 -   **Colour it in on screen:** pick a colour and click or drag over its circles. Wrong placements are ignored, undo and redo work per stroke, and progress survives reloads.
--   **Print-exact exports:** vector PDFs where every circle is exactly the size you chose, SVG, 300 and 600 DPI PNG, palette CSV, project JSON and a printer calibration sheet. Every PDF page carries a small branding line in its bottom margin.
+-   **Print-exact exports:** vector PDFs where every circle is exactly the size you chose, SVG, 300 and 600 DPI PNG, palette CSV, project JSON and a printer calibration sheet. Every PDF page, PNG and SVG carries a small "Built by DotCraft" credit in its bottom margin, and PDFs, PNGs and JSON exports name DotCraft in their metadata. In a book, your imprint sits beside the credit.
 -   **Colouring books:** build a book from saved artworks with a cover, instructions, a colour key for each page and optional answer pages. Set your own title and imprint, reorder pages, and estimate production cost, GST and profit.
 -   **Private by default:** an artwork library saved in SQLite on your computer, light and dark themes that follow your system, and a layout that works on a phone.
 
@@ -165,7 +165,7 @@ The Library supports opening, renaming, duplicating and deleting artwork, and ev
 - `lighthouse-template.svg`, `lighthouse-white-template.svg`, `lighthouse-completed.svg`.
 - `lighthouse-preview-300dpi.png` and `lighthouse-template-600dpi.png`.
 - `lighthouse-palette.csv`, `lighthouse-project.json`, `sample-manifest.json`.
-- Every generated PDF page carries a small footer credit in its bottom margin ("Made with DotCraft", or the book's **Branding / imprint** text inside a book). It sits below the last row of circles, clear of the artwork and the page number.
+- Every generated PDF page, PNG and SVG carries a small "Built by DotCraft" credit in its bottom margin, below the last row of circles and clear of the artwork and the page number. Inside a book, the **Imprint** you set is printed at the left of the same line; it never replaces the credit.
 - `print-calibration.pdf` — a 50 mm ruler and 3, 4, 5, 6, 8, 10 and 15 mm circles.
 - `five-adventures-colouring-book.pdf` — cover, instructions, five activities, five separate colour keys and five answers (17 pages).
 
@@ -271,4 +271,4 @@ The showcase and screenshot paintings are public-domain works, downloaded from [
 
 [GNU Affero General Public License v3.0](LICENSE). If you run a modified DotCraft as a network service, you must offer its source code to the people who use it.
 
-**What you make is yours.** Pages, books and other files you make with DotCraft are yours to use, print and sell, including the built-in instructions text and the "Made with DotCraft" footer. The AGPL covers DotCraft's code, not what you make with it. The pictures you put in must be your own or free to use.
+**What you make is yours.** Pages, books and other files you make with DotCraft are yours to use, print and sell, including the built-in instructions text and the "Built by DotCraft" footer. The AGPL covers DotCraft's code, not what you make with it. The pictures you put in must be your own or free to use.

@@ -1,5 +1,6 @@
 from html import escape
 
+from app.branding import BRAND, brand_colour, footer
 from app.exporters.pdf import code_offset
 from app.models.schemas import Config
 
@@ -11,6 +12,7 @@ def artwork_svg(project, mode="template"):
     out = [
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="0 0 {w} {h}">',
         f"<title>{escape(project['name'])}</title>",
+        f"<desc>{BRAND}</desc>",
         f'<rect width="{w}" height="{h}" fill="{cfg.background}"/>',
         '<g id="circles">',
     ]
@@ -48,5 +50,10 @@ def artwork_svg(project, mode="template"):
                 f'<circle cx="{x + 2}" cy="{y}" r="2" fill="{p["hex"]}"/><text x="{x + 6}" y="{y + 0.8}" font-family="Arial" font-size="2.4">{p["code"]} {p["name"]} · {p["count"]}</text>'
             )
         out.append("</g>")
+    # Same credit, size and position as the PDF footer.
+    size, baseline, right = footer(w, cfg.margin)
+    out.append(
+        f'<text id="dotcraft-credit" x="{right}" y="{h - baseline}" text-anchor="end" font-family="Helvetica,Arial,sans-serif" font-size="{size * 0.352778:.4f}" fill="{brand_colour(cfg.background)}">{BRAND}</text>'
+    )
     out.append("</svg>")
     return "\n".join(out).encode()

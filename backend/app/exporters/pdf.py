@@ -6,24 +6,36 @@ from io import BytesIO
 from reportlab.lib.colors import Color, HexColor
 from reportlab.pdfgen import canvas
 
+from app.branding import BRAND, brand_colour, footer
 from app.models.schemas import Config
 
 MM = 72 / 25.4
-BRAND = "Made with DotCraft"
-BRAND_SIZE = 4.5  # pt; fits inside the 2 mm minimum page margin
 
 
-def draw_brand(c, width, margin, background="#ffffff", text=BRAND):
-    """Small footer credit in the bottom margin, clear of circles and page numbers."""
-    text = (text or BRAND).strip() or BRAND
-    size = min(
-        BRAND_SIZE, (width / 3) * MM / max(c.stringWidth(text, "Helvetica", 1), 1)
-    )
-    c.setFillColor(HexColor("#8c8c8c" if background == "#000000" else "#9a9a9a"))
+def new_canvas(out, title, **kwargs):
+    """A PDF canvas whose document metadata credits DotCraft."""
+    c = canvas.Canvas(out, **kwargs)
+    c.setTitle(title)
+    c.setCreator(BRAND)
+    c.setProducer(BRAND)
+    return c
+
+
+def draw_brand(c, width, margin, background="#ffffff", imprint=None):
+    """Footer credit in the bottom margin, clear of circles and page numbers.
+
+    "Built by DotCraft" sits at the right on every page. A book's imprint, when
+    set, sits at the left on the same line; it never replaces the credit.
+    """
+    size, baseline, right = footer(width, margin)
+    c.setFillColor(HexColor(brand_colour(background)))
     c.setFont("Helvetica", size)
-    # Baseline centred in the margin; text never rises above the margin line.
-    baseline = max(0.6, margin / 2 - size / MM * 0.36)
-    c.drawRightString((width - max(margin, 3)) * MM, baseline * MM, text)
+    c.drawRightString(right * MM, baseline * MM, BRAND)
+    imprint = (imprint or "").strip()
+    if imprint:
+        isize, ibaseline, _ = footer(width, margin, imprint)
+        c.setFont("Helvetica", isize)
+        c.drawString(max(margin, 3) * MM, ibaseline * MM, imprint)
 
 
 def rgbhex(value):
@@ -63,7 +75,7 @@ def draw_legend(c, data, x, top, width, height, title="Your colour key"):
         c.drawRightString((px + width / 2 - 6) * MM, (py - 0.8) * MM, str(p["count"]))
 
 
-def draw_art(c, project, mode="template", number=None, brand=BRAND):
+def draw_art(c, project, mode="template", number=None, imprint=None):
     cfg = Config(**project["config"])
     data = project["mosaic"]
     w, h = cfg.size
@@ -101,11 +113,11 @@ def draw_art(c, project, mode="template", number=None, brand=BRAND):
         )
         c.setFont("Helvetica", 6)
         c.drawCentredString(w * MM / 2, 1.5 * MM, str(number))
-    draw_brand(c, w, cfg.margin, cfg.background, brand)
+    draw_brand(c, w, cfg.margin, cfg.background, imprint)
     c.showPage()
 
 
-def draw_reference(c, project, number=None, brand=BRAND):
+def draw_reference(c, project, number=None, imprint=None):
     data = project["mosaic"]
     w, h = data["width"], data["height"]
     c.setPageSize((w * MM, h * MM))
@@ -139,15 +151,14 @@ def draw_reference(c, project, number=None, brand=BRAND):
         c.drawString(10 * MM, (22 - i * 4) * MM, line)
     if number is not None:
         c.drawCentredString(w * MM / 2, 2 * MM, str(number))
-    draw_brand(c, w, 5, text=brand)
+    draw_brand(c, w, 5, imprint=imprint)
     c.restoreState()
     c.showPage()
 
 
 def artwork_pdf(project, mode="template"):
     out = BytesIO()
-    c = canvas.Canvas(out)
-    c.setTitle(project["name"] + " - " + mode)
+    c = new_canvas(out, project["name"] + " - " + mode)
     draw_art(c, project, mode)
     if mode == "template" and project["config"]["legend"] == "separate":
         draw_reference(c, project)
@@ -157,8 +168,7 @@ def artwork_pdf(project, mode="template"):
 
 def reference_pdf(project):
     out = BytesIO()
-    c = canvas.Canvas(out)
-    c.setTitle(project["name"] + " - Colour reference")
+    c = new_canvas(out, project["name"] + " - Colour reference")
     draw_reference(c, project)
     c.save()
     return out.getvalue()
@@ -166,8 +176,7 @@ def reference_pdf(project):
 
 def calibration_pdf():
     out = BytesIO()
-    c = canvas.Canvas(out, pagesize=(148 * MM, 210 * MM))
-    c.setTitle("DotCraft print calibration")
+    c = new_canvas(out, "DotCraft print calibration", pagesize=(148 * MM, 210 * MM))
     c.setFillColor(HexColor("#203a46"))
     c.setFont("Helvetica-Bold", 16)
     c.drawString(12 * MM, 188 * MM, "Print calibration")
@@ -206,14 +215,13 @@ def calibration_pdf():
 
 def book_pdf(book, projects):
     out = BytesIO()
-    c = canvas.Canvas(out)
+    c = new_canvas(out, book["name"])
     w, h = projects[0]["mosaic"]["width"], projects[0]["mosaic"]["height"]
     c.setPageSize((w * MM, h * MM))
     scale = min(1, w / 148, h / 210)
     c.saveState()
     c.scale(scale, scale)
     w, h = w / scale, h / scale
-    c.setTitle(book["name"])
     c.setFillColor(HexColor("#173f45"))
     c.rect(0, 0, w * MM, h * MM, fill=1, stroke=0)
     palette = projects[0]["mosaic"]["palette"]
@@ -258,13 +266,18 @@ def book_pdf(book, projects):
         c.drawCentredString(w * MM / 2, (h * 0.49 - i * 10) * MM, line)
     c.setFont("Helvetica", 10)
     c.drawCentredString(
-        w * MM / 2, h * 0.22 * MM, f"{len(projects)} colour-by-number adventures"
+        w * MM / 2,
+        h * 0.22 * MM,
+        f"{len(projects)} colour-by-number adventure{'' if len(projects) == 1 else 's'}",
     )
-    brand = (book.get("branding") or "").strip() or BRAND
-    branding = book.get("branding") or "Created with DotCraft"
-    size = min(10, (w - 24) * MM / max(c.stringWidth(branding, "Helvetica", 1), 1))
-    c.setFont("Helvetica", size)
-    c.drawCentredString(w * MM / 2, 15 * MM, branding)
+    imprint = (book.get("branding") or "").strip()
+    # Cover credit: the imprint (if any) above the fixed DotCraft credit.
+    for text, y, top in ((imprint, 21, 10), (BRAND, 15, 8)):
+        if not text:
+            continue
+        size = min(top, (w - 24) * MM / max(c.stringWidth(text, "Helvetica", 1), 1))
+        c.setFont("Helvetica", size)
+        c.drawCentredString(w * MM / 2, y * MM, text)
     c.restoreState()
     c.showPage()
     c.saveState()
@@ -290,19 +303,19 @@ def book_pdf(book, projects):
     ):
         c.drawString(12 * MM, (h - 43 - i * 7) * MM, line)
     c.drawCentredString(w * MM / 2, 2 * MM, "2")
-    draw_brand(c, w, 5, text=brand)
+    draw_brand(c, w, 5, imprint=imprint)
     c.restoreState()
     c.showPage()
     page = 3
     for project in projects:
-        draw_art(c, project, "template", page, brand)
+        draw_art(c, project, "template", page, imprint)
         page += 1
         if project["config"]["legend"] == "separate":
-            draw_reference(c, project, page, brand)
+            draw_reference(c, project, page, imprint)
             page += 1
     if book.get("answers", True):
         for project in projects:
-            draw_art(c, project, "completed", page, brand)
+            draw_art(c, project, "completed", page, imprint)
             page += 1
     c.save()
     return out.getvalue()

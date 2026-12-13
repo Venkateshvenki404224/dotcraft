@@ -14,6 +14,7 @@ from fastapi.openapi.docs import get_swagger_ui_html
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
+from app.branding import BRAND
 from app.database.store import RevisionConflict, Store
 from app.engine.mosaic import generate, validate_image
 from app.exporters.pdf import artwork_pdf, book_pdf, calibration_pdf, reference_pdf
@@ -287,7 +288,7 @@ def export(id: str, format: str, dpi: int = Query(300), mode: str = "template"):
         data = artwork_png(p, dpi, mode)
         mime = "image/png"
     elif format == "project.json":
-        data = json.dumps(p, indent=2).encode()
+        data = json.dumps({"generator": BRAND} | p, indent=2).encode()
         mime = "application/json"
     elif format == "palette.csv":
         f = io.StringIO()
@@ -380,7 +381,7 @@ def export_book(id: str):
 def export_book_json(id: str):
     b = get_book(id)
     return Response(
-        json.dumps(b, indent=2),
+        json.dumps({"generator": BRAND} | b, indent=2),
         media_type="application/json",
         headers={"Content-Disposition": 'attachment; filename="book.json"'},
     )

@@ -133,4 +133,6 @@ def test_frontend_routes_fall_back_to_index(client, tmp_path, monkeypatch):
     assert "outside" not in client.get("/%2e%2e/secret.txt").text
     # Unknown API paths still answer with a JSON 404, not the studio page.
     res = client.get("/api/does-not-exist")
-    assert res.status_code == 404 and res.headers["content-type"].startswith("application/json")
+    assert res.status_code == 404 and res.headers["content-type"].startswith(
+        "application/json"
+    )

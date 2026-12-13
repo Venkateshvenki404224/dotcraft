@@ -4,6 +4,7 @@ from io import BytesIO
 
 import pymupdf as fitz
 import pytest
+from app.branding import BRAND
 from app.exporters.pdf import MM, artwork_pdf, book_pdf, calibration_pdf, reference_pdf
 from app.exporters.png import artwork_png
 from app.exporters.svg import artwork_svg
@@ -32,7 +33,7 @@ def test_template_white_circles_and_grey_codes(project):
             if "lines" in b
             for line in b["lines"]
             for s in line["spans"]
-            if s["text"] != "Made with DotCraft"
+            if s["text"] != BRAND
         ]
         assert len(spans) == 900
         assert all(s["size"] == pytest.approx(5) for s in spans)
@@ -57,8 +58,12 @@ def test_svg_geometry_matches(project):
     assert root.attrib["width"] == "148mm" and root.attrib["height"] == "210mm"
     ns = {"s": "http://www.w3.org/2000/svg"}
     circles = [c for c in root.findall(".//s:circle", ns) if c.get("id")]
-    texts = root.findall(".//s:text", ns)
+    # Circle codes only; the footer credit is a separate, identified text element.
+    texts = [
+        t for t in root.findall(".//s:text", ns) if t.get("id") != "dotcraft-credit"
+    ]
     assert len(circles) == len(texts) == 900
+    assert root.find(".//s:text[@id='dotcraft-credit']", ns).text == BRAND
     for circle, dot, text in zip(circles, project["mosaic"]["circles"], texts):
         assert float(circle.get("r")) == 2.5
         assert float(circle.get("cx")) == dot["x"]
@@ -160,15 +165,13 @@ def test_two_mm_pdf_circle_and_code_dimensions(sample_dir):
             if "lines" in b
             for line in b["lines"]
             for s in line["spans"]
-            if s["text"] != "Made with DotCraft"
+            if s["text"] != BRAND
         ]
         assert len(spans) == 5642
         assert all(s["size"] == pytest.approx(3) for s in spans)
 
 
 def test_pdf_pages_carry_small_footer_brand(project):
-    from app.exporters.pdf import BRAND
-
     for data in (
         artwork_pdf(project),
         artwork_pdf(project, "completed"),
@@ -184,7 +187,10 @@ def test_pdf_pages_carry_small_footer_brand(project):
                 assert all(r.x1 <= page.rect.width for r in hits)
     book = {"name": "Branded", "branding": "My Studio", "answers": True}
     with fitz.open(stream=book_pdf(book, [project]), filetype="pdf") as doc:
-        for page in list(doc)[1:]:
+        assert doc.metadata["creator"] == BRAND and doc.metadata["producer"] == BRAND
+        for page in doc:
+            # The imprint sits beside the DotCraft credit, never instead of it.
+            assert page.search_for(BRAND), "brand missing"
             assert page.search_for("My Studio")
 
 
@@ -197,7 +203,26 @@ def test_footer_brand_never_touches_circles(sample_dir):
     p = {"name": "Tight", "config": cfg.model_dump(), "mosaic": m}
     with fitz.open(stream=artwork_pdf(p), filetype="pdf") as doc:
         page = doc[0]
-        (brand,) = page.search_for("Made with DotCraft")
+        (brand,) = page.search_for(BRAND)
         lowest = max(d["y"] for d in m["circles"]) + cfg.diameter / 2
         assert brand.y0 >= lowest * MM - 0.01
         assert brand.y1 <= page.rect.height
+
+
+def test_images_and_data_exports_carry_the_credit(project):
+    from io import BytesIO
+
+    from app.exporters.png import artwork_png
+    from app.exporters.svg import artwork_svg
+    from PIL import Image
+
+    for mode in ("completed", "template"):
+        svg = artwork_svg(project, mode).decode()
+        assert svg.count(BRAND) == 2  # visible footer text and <desc>
+        im = Image.open(BytesIO(artwork_png(project, 300, mode)))
+        assert im.info["Software"] == BRAND
+        # The footer is drawn: the bottom margin holds grey credit pixels.
+        w, h = im.size
+        margin = int(project["config"]["margin"] / 25.4 * 300)
+        strip = im.crop((w // 2, h - margin, w, h)).getcolors(1_000_000)
+        assert any(c != (0, 0, 0) and c != (255, 255, 255) for _, c in strip)
