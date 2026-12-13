@@ -33,6 +33,8 @@ export function useColouring(project: Project | null) {
     revision = project?.revision;
   // The set loaded from storage; saving it back unchanged would only bump the timestamp.
   const loaded = useRef<Set<number> | null>(null);
+  // Set when a project (re)loads: in that commit `filled` still holds the previous state.
+  const stale = useRef(false);
 
   useEffect(() => {
     if (!project) return;
@@ -40,6 +42,7 @@ export function useColouring(project: Project | null) {
     // Skip the first save only when the database already holds exactly this progress.
     const inDatabase = initial.size === project.progress.length && project.progress.every((d) => initial.has(d));
     loaded.current = inDatabase ? initial : null;
+    stale.current = true;
     setFilled(initial);
     setHistory([]);
     setFuture([]);
@@ -48,6 +51,11 @@ export function useColouring(project: Project | null) {
   }, [id, revision]);
 
   useEffect(() => {
+    if (stale.current) {
+      // Saving now would write the previous project's (or an empty) set over this one's.
+      stale.current = false;
+      return;
+    }
     if (!project || filled === loaded.current) return;
     try {
       localStorage.setItem(

@@ -23,10 +23,10 @@ export const inkFor = (rgb: number[]) =>
     ? "var(--swatch-ink-dark)"
     : "var(--swatch-ink-light)";
 
-/** Make a filename-safe stem from an artwork name. */
+/** Make a filename-safe stem from an artwork name. Combining marks (\p{M}) stay so Indic words are not split. */
 export const fileStem = (name: string) =>
   name
     .trim()
-    .replace(/[^\p{L}\p{N}]+/gu, "-")
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, "-")
     .replace(/^-|-$/g, "")
     .toLowerCase() || "dotcraft";

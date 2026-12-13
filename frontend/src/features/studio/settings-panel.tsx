@@ -17,9 +17,9 @@ const PRESETS = [
 ] as const;
 
 /** Largest code (pt) that still fits inside a circle of this diameter (mm). */
-const maxCodeSize = (diameter: number) => Math.floor(((diameter * 0.78) / (0.352778 * 1.25)) * 2) / 2;
+export const maxCodeSize = (diameter: number) => Math.floor(((diameter * 0.78) / (0.352778 * 1.25)) * 2) / 2;
 
-function applyPreset(c: Config, value: string): Config {
+export function applyPreset(c: Config, value: string): Config {
   const [d, colours] = value.split(",").map(Number);
   return {
     ...c,
@@ -28,6 +28,18 @@ function applyPreset(c: Config, value: string): Config {
     code_size: Math.min(c.code_size, d === 2 ? 3 : d === 3 ? 4 : 6),
     ...(d === 2 ? { spacing: 0.2, palette_mode: "auto", sampling: "area" as const, grid: "square" } : {}),
   };
+}
+
+/** The preset this config matches, or "" for custom settings. */
+export function presetFor(c: Config): string {
+  // A preset shows as selected only when every field it sets still matches.
+  const { code_size: _, ...current } = c;
+  return (
+    PRESETS.find((p) => {
+      const { code_size: __, ...applied } = applyPreset(c, p.value);
+      return JSON.stringify(applied) === JSON.stringify(current);
+    })?.value ?? ""
+  );
 }
 
 interface Props {
@@ -48,13 +60,7 @@ export function SettingsPanel({ config: c, setConfig, imageId, dirty, busy, onAp
       setConfig({ ...c, diameter: d, code_size: Math.max(3, Math.min(c.code_size, maxCodeSize(d))) });
     } else setConfig({ ...c, [key]: value });
   };
-  // A preset shows as selected only when every field it sets still matches.
-  const { code_size: _, ...current } = c;
-  const preset =
-    PRESETS.find((p) => {
-      const { code_size: __, ...applied } = applyPreset(c, p.value);
-      return JSON.stringify(applied) === JSON.stringify(current);
-    })?.value ?? "";
+  const preset = presetFor(c);
 
   return (
     <div className="flex h-full min-h-0 flex-col">
