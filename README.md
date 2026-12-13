@@ -89,6 +89,12 @@ DotCraft does the geometry and the colour work for you, measured in millimetres 
         <img width="1400" alt="Books: cover, instructions and four artworks in page order" src=".github/screenshots/books.png">
     </div>
     <div>
+        <img width="1400" alt="My pens: saved pen sets numbered 1 to 24, and suggested sketch-pen and colour-pencil sets with store links" src=".github/screenshots/pens.png">
+    </div>
+    <div>
+        <img width="1400" alt="Reading real ink colours by clicking each box on a photo of the coloured swatch sheet" src=".github/screenshots/pens-editor.png">
+    </div>
+    <div>
         <img width="1400" alt="Export options: PDF, SVG, PNG, CSV, JSON and calibration" src=".github/screenshots/studio-export.png">
     </div>
     <div>
