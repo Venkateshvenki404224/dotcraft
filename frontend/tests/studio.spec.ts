@@ -50,10 +50,14 @@ test("complete lighthouse workflow: previews, colouring, settings, exports and b
       .poll(async () => (await (await request.get(`/api/projects/${id}`)).json()).progress.length)
       .toBe(1);
 
-    // Progress survives a reload, and the address opens the same artwork.
-    await page.reload();
-    await page.getByRole("button", { name: "Colour it in" }).click();
-    await expect(progress(page)).toHaveText("1 of 4,400 circles coloured");
+    // Progress survives repeated reloads (a second reload once lost it), and the address opens the same artwork.
+    for (let i = 0; i < 2; i++) {
+      await page.reload();
+      await page.getByRole("button", { name: "Colour it in" }).click();
+      await expect(progress(page)).toHaveText("1 of 4,400 circles coloured");
+      await page.waitForTimeout(800); // past the 500 ms database save
+    }
+    expect((await (await request.get(`/api/projects/${id}`)).json()).progress).toHaveLength(1);
     await page.getByRole("button", { name: "Zoom in", exact: true }).click();
     await expect(page.getByTestId("zoom-value")).toHaveText("125%");
     await page.getByRole("button", { name: "Fit to screen" }).click();
